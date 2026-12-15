@@ -73,6 +73,8 @@
       .no-print {
         display: none !important;
       }
+      /* un filtre CSS (drop-shadow) transforme le texte en image dans le PDF : on le retire, le nom reste sélectionnable */
+      .cv-nom { filter: none !important; }
       #cvContent {
         width: 210mm;
         height: 297mm;
@@ -207,7 +209,7 @@
             <i class="fa-solid fa-rotate-left text-red-600 mt-0.5 w-4 text-center"></i><span><b>Revenir à la version du fichier</b><br><span class="text-[11.5px] text-slate-500">Votre travail est gardé tout seul dans ce navigateur et repris à chaque ouverture. Ceci l'abandonne et recharge le fichier tel qu'il a été enregistré. À faire aussi sur un ordinateur partagé.</span></span></button>
         </div>
       </span>
-      <button type="button" onclick="imprimer()" title="Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF »" class="tb-btn bg-[#b8513b] hover:bg-[#a0402b] text-white"><i class="fa-solid fa-file-pdf"></i> PDF / Imprimer</button>
+      <button type="button" onclick="imprimer()" title="Pour un PDF : dans la fenêtre qui s'ouvre, Destination = « Fichier PDF » (ou « Enregistrer au format PDF »)" class="tb-btn bg-[#b8513b] hover:bg-[#a0402b] text-white"><i class="fa-solid fa-file-pdf"></i> PDF / Imprimer</button>
       <button type="button" id="btnReplier" onclick="replierBarre()" title="Replier la barre" class="tb-ico"><i class="fa-solid fa-chevron-up"></i></button>
     </div>
 
@@ -1235,6 +1237,7 @@
       if (isEditMode) toggleEditMode();
       window.print();
     }
+
 
     function saveHTMLChanges() {
       if (isEditMode) toggleEditMode();
