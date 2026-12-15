@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modèle de CV</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Connexions Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+  <!-- Importations des polices texte et des polices Pro pour le Nom -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Polices proposées dans « Apparence » -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Bebas+Neue&family=Playfair+Display:wght@500;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Option Oswald : Dense, moderne, typé Tech */
+    .font-name-oswald {
+      font-family: var(--font-name, 'Oswald', sans-serif);
+    }
+
+    /* Apparence : couleurs, polices et taille réglables (panneau « Apparence ») */
+    #cvContent {
+      --accent: #b8513b; --accent2: #e28370; --side: #34495e; --zoom: 1;
+      font-family: var(--font, 'Inter', sans-serif);
+    }
+    .cv-bg-accent { background-color: var(--accent); }
+    .cv-text-accent { color: var(--accent); }
+    .cv-bg-accent2 { background-color: var(--accent2); }
+    .cv-text-accent2 { color: var(--accent2); }
+    .cv-hover-accent2:hover { color: var(--accent2); }
+    .cv-bg-side { background-color: var(--side); }
+    .cv-border-side { border-color: color-mix(in srgb, var(--side) 75%, black); }
+    .cv-zoom { zoom: var(--zoom); }
+
+    /* Barre d'actions */
+    .tb-ico {
+      width: 32px; height: 32px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
+      color: #475569; display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+    }
+    .tb-ico:hover { background: #f1f5f9; color: #0f172a; }
+    .tb-btn {
+      padding: 6px 12px; border-radius: 8px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px;
+      transition: background-color .15s;
+    }
+
+    /* Strict layout control for printing on a single A4 page */
+    @media print {
+      @page {
+        size: A4;
+        margin: 0mm;
+      }
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        background-color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #cvContent {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: row !important;
+      }
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      #cvContent > div:first-child {
+        width: 40% !important;
+      }
+      #cvContent > div:last-child {
+        width: 60% !important;
+      }
+    }
+
+    .tb-mini {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 1px 7px; background: #fff;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tb-mini:hover { background: #f1f5f9; }
+    .barre-repliee .repliable { display: none !important; }
+
+    /* Photo (facultative) au-dessus du nom */
+    .cv-nom { padding-top: 12px; }
+    .cv-photo {
+      display: none; width: 88px; height: 88px; border-radius: 9999px; object-fit: cover;
+      border: 3px solid rgba(255,255,255,.85); margin: 0 auto 6px; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    }
+    #cvContent.photo-on .cv-photo { display: block; }
+    #cvContent.photo-on .cv-nom { padding-top: 0; }
+
+    /* Formulaire de l'assistant IA */
+    .fl { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 600; color: #334155; }
+    .fl input, .fl select, .fl textarea {
+      font-weight: 400; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; background: #fff; font-size: 13px;
+    }
+    .fl textarea { resize: vertical; }
+
+    /* Mode édition : contour des zones modifiables */
+    .edit-active [contenteditable="true"]:hover {
+      outline: 2px dashed #b8513b;
+      outline-offset: 2px;
+      cursor: text;
+    }
+    .edit-active [contenteditable="true"]:focus {
+      outline: 2px solid #b8513b;
+      outline-offset: 2px;
+    }
+    /* Champ vide : visible et cliquable en mode Modifier seulement */
+    .edit-active [data-f]:empty { display: inline-block; min-width: 70px; }
+    .edit-active [data-f]:empty::before { content: 'à compléter'; color: #94a3b8; font-style: italic; }
+
+    /* Mode édition : boutons Dupliquer / Supprimer sur chaque bloc */
+    [data-item] { position: relative; }
+    .item-tools {
+      position: absolute; top: -9px; right: -6px; z-index: 40;
+      display: none; gap: 3px;
+    }
+    .edit-active [data-item]:hover > .item-tools { display: flex; }
+    .item-tools button {
+      width: 18px; height: 18px; border-radius: 9999px; font-size: 9px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+    }
+    .item-tools .t-dup { background: #059669; }
+    .item-tools .t-own { background: #2563eb; }
+    .flash-propre { animation: flashPropre 1.8s ease-out; border-radius: 6px; }
+    @keyframes flashPropre { 0%, 55% { background: rgba(37,99,235,.18); box-shadow: 0 0 0 3px #2563eb; } 100% { box-shadow: 0 0 0 0 transparent; } }
+    #cvToast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+      background: #1e3a8a; color: #fff; font: 600 13px Inter, sans-serif; padding: 10px 16px; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 100; transition: opacity .25s, transform .25s; max-width: 90vw; }
+    #cvToast.show { opacity: 1; transform: translate(-50%, 0); }
+    .item-tools .t-hide { background: #64748b; }
+    .item-tools .t-show { background: #2563eb; }
+    .item-tools .t-del { background: #b8513b; }
+
+    /* Profils : un bloc avec data-show="fe sage" n'apparaît que pour ces profils */
+    .profil-off { display: none !important; }
+    /* « Voir les blocs masqués » en mode édition : blocs des autres profils en transparence */
+    .profil-ghost { opacity: .35; outline: 1px dashed #94a3b8; outline-offset: 1px; }
+    @media print { .profil-ghost { display: none !important; } }
+
+    /* Alerte de dépassement de la page A4 */
+    #overflowWarning { display: none; }
+    #overflowWarning.show { display: flex; }
+
+    /* Style for the decorative slanted header divider in the sidebar */
+    .slanted-divider {
+      clip-path: polygon(0 0, 100% 0, 100% 85%, 0% 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-800 min-h-screen">
+
+  <!-- Barre d'actions (masquée à l'impression) -->
+  <div class="no-print sticky top-0 bg-white/95 backdrop-blur border-b border-slate-300 z-50 px-4 py-2.5 shadow-md">
+    <div class="max-w-[1180px] mx-auto flex flex-nowrap items-center justify-center gap-2 whitespace-nowrap text-sm">
+      <div class="flex items-center gap-1">
+        <i class="fa-solid fa-user-tie text-[#b8513b] mr-1" title="Profil affiché"></i>
+        <select id="profilSelect" onchange="applyProfil(this.value)" title="Profil affiché" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white max-w-[180px]"></select>
+        <span class="repliable inline-flex gap-1">
+        <button type="button" onclick="nouveauProfil()" title="Nouveau profil (copie du profil affiché)" class="tb-ico"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" onclick="renommerProfil()" title="Renommer ce profil" class="tb-ico"><i class="fa-solid fa-i-cursor"></i></button>
+        <button type="button" onclick="supprimerProfil()" title="Supprimer ce profil" class="tb-ico"><i class="fa-solid fa-trash-can"></i></button>
+        </span>
+      </div>
+      <button type="button" onclick="ouvrir('fenIA')" title="Remplir le CV avec une IA (ChatGPT, Claude, Le Chat…)" class="tb-btn bg-violet-600 hover:bg-violet-500 text-white"><i class="fa-solid fa-wand-magic-sparkles"></i> Assistant IA</button>
+      <button type="button" onclick="ouvrir('fenConseils')" class="repliable tb-btn bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-lightbulb text-amber-500"></i> Conseils</button>
+      <button type="button" id="btnApparence" onclick="toggleApparence()" class="repliable tb-btn bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-palette"></i> Apparence</button>
+      <button type="button" id="toggleEdit" onclick="toggleEditMode()" class="tb-btn text-white bg-slate-800 hover:bg-slate-700">
+        <i id="editIcon" class="fa-solid fa-pen"></i> <span id="editText">Modifier</span>
+      </button>
+      <span class="relative inline-flex" id="groupeSauve">
+        <button type="button" onclick="saveHTMLChanges()" title="Télécharge le fichier HTML à jour (Ctrl+S)" class="tb-btn bg-emerald-600 hover:bg-emerald-500 text-white" style="border-top-right-radius:0;border-bottom-right-radius:0"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+        <button type="button" onclick="menuSauve()" title="Autres sauvegardes : exporter ou importer vos profils (.json)" class="tb-btn bg-emerald-600 hover:bg-emerald-500 text-white border-l border-emerald-800/40" style="border-top-left-radius:0;border-bottom-left-radius:0;padding-left:7px;padding-right:7px"><i class="fa-solid fa-caret-down"></i></button>
+        <div id="menuSauve" class="hidden absolute right-0 top-full mt-1.5 w-80 bg-white border border-slate-200 rounded-xl shadow-2xl p-1.5 z-[70] whitespace-normal text-[13px] text-slate-700">
+          <button type="button" onclick="menuSauve(false); saveHTMLChanges()" class="w-full text-left flex gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-100">
+            <i class="fa-solid fa-floppy-disk text-emerald-600 mt-0.5 w-4 text-center"></i><span><b>Enregistrer le fichier</b> <span class="text-slate-400">(Ctrl+S)</span><br><span class="text-[11.5px] text-slate-500">Tout le CV en .html, à rouvrir d'un double-clic.</span></span></button>
+          <button type="button" onclick="menuSauve(false); exporterJSON()" class="w-full text-left flex gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-100">
+            <i class="fa-solid fa-file-export text-blue-600 mt-0.5 w-4 text-center"></i><span><b>Exporter mes profils</b> (.json)<br><span class="text-[11.5px] text-slate-500">Petite sauvegarde de tous les profils, à réimporter dans une nouvelle version du fichier.</span></span></button>
+          <label class="w-full text-left flex gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-100 cursor-pointer">
+            <i class="fa-solid fa-file-import text-violet-600 mt-0.5 w-4 text-center"></i><span><b>Importer des profils</b> (.json)<br><span class="text-[11.5px] text-slate-500">Reprend une sauvegarde exportée (Ctrl+Z pour revenir en arrière).</span></span>
+            <input type="file" accept=".json,application/json" class="hidden" onchange="menuSauve(false); importerJSON(this)"></label>
+          <div class="border-t border-slate-200 my-1"></div>
+          <button type="button" onclick="menuSauve(false); revenirAuFichier()" class="w-full text-left flex gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-100">
+            <i class="fa-solid fa-rotate-left text-red-600 mt-0.5 w-4 text-center"></i><span><b>Revenir à la version du fichier</b><br><span class="text-[11.5px] text-slate-500">Votre travail est gardé tout seul dans ce navigateur et repris à chaque ouverture. Ceci l'abandonne et recharge le fichier tel qu'il a été enregistré. À faire aussi sur un ordinateur partagé.</span></span></button>
+        </div>
+      </span>
+      <button type="button" onclick="imprimer()" title="Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF »" class="tb-btn bg-[#b8513b] hover:bg-[#a0402b] text-white"><i class="fa-solid fa-file-pdf"></i> PDF / Imprimer</button>
+      <button type="button" id="btnReplier" onclick="replierBarre()" title="Replier la barre" class="tb-ico"><i class="fa-solid fa-chevron-up"></i></button>
+    </div>
+
+    <!-- Panneau Apparence -->
+    <div id="apparence" class="repliable hidden max-w-[1180px] mx-auto mt-2.5 pt-2.5 border-t border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-slate-600">
+      <span class="font-semibold text-slate-700">Profil « <span id="thProfilNom"></span> »</span>
+      <span class="flex items-center gap-1.5 basis-full">Thèmes <span id="thPresets" class="flex flex-wrap gap-1"></span></span>
+      <label class="flex items-center gap-1.5">Bandeau &amp; titres <input type="color" id="thAccent" oninput="majTheme('accent', this.value)"></label>
+      <label class="flex items-center gap-1.5">Titres à gauche <input type="color" id="thAccent2" oninput="majTheme('accent2', this.value)"></label>
+      <label class="flex items-center gap-1.5">Fond à gauche <input type="color" id="thSide" oninput="majTheme('side', this.value)"></label>
+      <label class="flex items-center gap-1.5">Police <select id="thFont" onchange="majTheme('font', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"></select></label>
+      <label class="flex items-center gap-1.5">Nom <select id="thFontName" onchange="majTheme('fontName', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"></select></label>
+      <label class="flex items-center gap-1.5">Taille <input type="range" id="thZoom" min="80" max="115" step="1" oninput="majTheme('zoom', +this.value)"><span id="thZoomVal" class="w-9 text-right"></span></label>
+      <span class="flex items-center gap-1.5">Photo
+        <label class="tb-mini cursor-pointer" title="Choisir une photo sur l'ordinateur : elle est intégrée au fichier"><i class="fa-solid fa-upload"></i> Fichier<input type="file" accept="image/*" class="hidden" onchange="photoFichier(this)"></label>
+        <button type="button" class="tb-mini" onclick="photoLien()" title="Utiliser l'adresse d'une image en ligne"><i class="fa-solid fa-link"></i> Lien</button>
+        <button type="button" class="tb-mini" onclick="photoRetirer()" title="Retirer la photo"><i class="fa-solid fa-trash-can"></i></button>
+        <label class="flex items-center gap-1"><input type="checkbox" id="thPhoto" onchange="majTheme('photo', this.checked)"> l'afficher dans ce profil</label>
+      </span>
+      <button type="button" onclick="themePourTous()" class="underline hover:text-slate-900">Appliquer à tous les profils</button>
+      <button type="button" onclick="themeDefaut()" class="underline hover:text-slate-900">Par défaut</button>
+    </div>
+
+    <div class="repliable max-w-[1180px] mx-auto mt-2 text-[11px] text-slate-500 leading-relaxed" id="editHelp" style="display:none">
+      <b class="text-slate-700">Vos profils partagent les mêmes blocs</b> : une correction faite ici vaut pour tous les profils qui ont ce bloc. Cliquez sur un texte pour le modifier, survolez un bloc pour ses boutons :
+      <i class="fa-solid fa-clone"></i> dupliquer ·
+      <i class="fa-solid fa-code-branch text-blue-600"></i> le modifier pour ce profil seulement (une copie est créée) ·
+      <i class="fa-solid fa-eye-slash"></i> le retirer de ce profil (il reste dans les autres) ·
+      <i class="fa-solid fa-xmark text-red-600"></i> le supprimer partout.<br>
+      <span id="aideReserve">Pour remettre un bloc retiré, ou reprendre un bloc d'un autre profil :
+      <button type="button" onclick="ouvrirReserve()" class="mx-1 px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-semibold"><i class="fa-solid fa-plus"></i> Ajouter un bloc existant <span id="nbReserve"></span></button>
+      ou <label class="inline-flex items-center gap-1 font-semibold text-slate-600"><input type="checkbox" id="voirMasques" onchange="applyProfil(document.body.dataset.profilActif)"> les voir en grisé à leur place</label>, puis cliquer sur leur <i class="fa-solid fa-eye"></i>.</span>
+      Pensez à <b>Enregistrer</b> à la fin.
+    </div>
+    <div id="overflowWarning" class="max-w-[1180px] mx-auto mt-2 items-center gap-2 text-[12px] font-semibold text-[#b8513b]">
+      <i class="fa-solid fa-triangle-exclamation"></i> Le contenu dépasse la page A4 : raccourcissez un texte, masquez un bloc ou baissez la taille (Apparence), sinon la fin sera coupée.
+    </div>
+  </div>
+
+  <!-- Main CV Container -->
+  <main id="cvContent" data-vierge="1" class="max-w-5xl mx-auto my-6 bg-white shadow-2xl rounded-xl overflow-hidden md:flex md:w-[210mm] md:h-[297mm] md:min-h-[297mm]"></main>
+
+  <!-- ===== Fenêtre Assistant IA ===== -->
+  <div id="fenIA" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-start justify-center overflow-y-auto py-8" onclick="if(event.target===this)fermer('fenIA')">
+    <div class="bg-white rounded-xl shadow-2xl w-[860px] max-w-[95vw] p-6 text-sm text-slate-700">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i> Remplir le CV avec une IA</h2>
+        <button type="button" onclick="fermer('fenIA')" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-[12.5px] text-slate-500 mb-4">
+        <b>1.</b> Remplissez ce formulaire, en vrac, sans soigner la forme. <b>2.</b> Copiez le prompt et collez-le dans l'IA de votre choix (ChatGPT, Claude, Le Chat, Copilot, Gemini…).
+        <b>3.</b> Copiez sa réponse (en mode Précis, celle qui vient après vos réponses) et collez-la en bas : le CV se remplit. <b>4.</b> Relisez tout : l'IA peut se tromper, c'est vous qui signez.
+      </p>
+
+      <div class="grid grid-cols-2 gap-x-4 gap-y-2.5">
+        <label class="fl">Prénom et NOM<input data-ia="nom" placeholder="Camille MARTIN"></label>
+        <label class="fl">Poste recherché<input data-ia="poste" placeholder="Assistante commerciale, alternance BTS NDRC…"></label>
+        <label class="fl">Ville ou secteur<input data-ia="ville" placeholder="Poitiers (86)"></label>
+        <label class="fl">Situation
+          <select data-ia="situation">
+            <option>En poste ou en recherche d'emploi</option>
+            <option>Étudiant(e), premier emploi</option>
+            <option>Recherche de stage ou d'alternance</option>
+            <option>Reconversion professionnelle</option>
+          </select>
+        </label>
+        <label class="fl">E-mail<input data-ia="email" placeholder="camille.martin@email.fr"></label>
+        <label class="fl">Téléphone<input data-ia="telephone" placeholder="06 00 00 00 00"></label>
+        <label class="fl col-span-2">LinkedIn (facultatif)<input data-ia="linkedin" placeholder="https://www.linkedin.com/in/…"></label>
+        <label class="fl col-span-2">Expériences : postes, stages, jobs, bénévolat. Pour chacun : quoi, où, quand, ce que vous faisiez
+          <textarea data-ia="experiences" rows="5" placeholder="2024-2025 : vendeuse chez un magasin de sport à Poitiers, conseil clients rayon running, caisse, mise en rayon, j'ai formé 2 saisonniers&#10;Été 2023 : animatrice en centre de loisirs, groupe de 12 enfants de 6-8 ans…"></textarea></label>
+        <label class="fl col-span-2">Formations et diplômes (avec les années)
+          <textarea data-ia="formations" rows="3" placeholder="BTS NDRC en alternance, lycée X, 2024-2026 (en cours)&#10;Bac STMG, lycée Y, 2024, mention bien"></textarea></label>
+        <label class="fl">Logiciels, outils, savoir-faire
+          <textarea data-ia="competences" rows="3" placeholder="Excel, Canva, caisse, prospection téléphonique…"></textarea></label>
+        <label class="fl">Langues, permis, loisirs, autres
+          <textarea data-ia="divers" rows="3" placeholder="Anglais B2, permis B, handball en club, BAFA…"></textarea></label>
+        <label class="fl col-span-2">Ce que vous voulez mettre en avant (facultatif)
+          <textarea data-ia="atouts" rows="2" placeholder="Mes qualités, ce qui me motive, ce qui me distingue…"></textarea></label>
+        <label class="fl col-span-2">Offre d'emploi visée, copiée-collée (facultatif mais conseillé : le CV s'y adapte)
+          <textarea data-ia="offre" rows="3" placeholder="Collez ici le texte de l'annonce"></textarea></label>
+      </div>
+      <div class="mt-3 grid grid-cols-2 gap-2 text-[12.5px]">
+        <label class="flex items-start gap-2 border border-slate-300 rounded-lg p-2 cursor-pointer has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50"><input type="radio" name="iaMode" id="iaRapide" class="mt-0.5" checked>
+          <span><b>Rapide</b> : l'IA donne le CV tout de suite. Elle complète ce qui manque avec ce qui est habituel pour ce métier : relisez tout.</span></label>
+        <label class="flex items-start gap-2 border border-slate-300 rounded-lg p-2 cursor-pointer has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50"><input type="radio" name="iaMode" id="iaQuestions" class="mt-0.5">
+          <span><b>Précis</b> : l'IA vous pose d'abord quelques questions. Répondez-y dans l'IA, elle donne ensuite le CV.</span></label>
+      </div>
+      <label class="flex items-center gap-2 mt-1 text-[12.5px]"><input type="checkbox" id="iaJoindre"> Joindre aussi le contenu actuel du CV, pour que l'IA l'améliore</label>
+      <p class="text-[11.5px] text-amber-700 mt-1.5"><i class="fa-solid fa-shield-halved"></i> Ce texte part chez l'IA que vous utilisez : ne mettez ni numéro de sécurité sociale, ni adresse complète, ni données bancaires.</p>
+
+      <div class="flex items-center gap-3 mt-3">
+        <button type="button" onclick="copierPrompt()" class="tb-btn bg-violet-600 hover:bg-violet-500 text-white"><i class="fa-solid fa-copy"></i> Copier le prompt</button>
+        <button type="button" onclick="$('iaPrompt').classList.toggle('hidden')" class="text-[12.5px] underline text-slate-500">Voir le prompt</button>
+        <span id="iaCopie" class="text-emerald-600 font-semibold text-[12.5px]"></span>
+      </div>
+      <textarea id="iaPrompt" readonly rows="8" class="hidden w-full mt-2 border border-slate-300 rounded-lg p-2 text-[11.5px] font-mono"></textarea>
+
+      <div class="border-t border-slate-200 mt-5 pt-4">
+        <p class="font-semibold text-slate-800 mb-1.5">Réponse de l'IA</p>
+        <textarea id="iaReponse" rows="5" placeholder="Collez ici la dernière réponse de l'IA, celle qui contient le CV (le bloc qui commence par { et finit par })" class="w-full border border-slate-300 rounded-lg p-2 text-[11.5px] font-mono"></textarea>
+        <div class="flex items-center gap-3 mt-2">
+          <button type="button" onclick="importerReponse()" class="tb-btn bg-emerald-600 hover:bg-emerald-500 text-white"><i class="fa-solid fa-file-import"></i> Remplir le CV</button>
+          <span id="iaErreur" class="text-[12.5px] font-semibold text-[#b8513b]"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Fenêtre Conseils ===== -->
+  <div id="fenConseils" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-start justify-center overflow-y-auto py-8" onclick="if(event.target===this)fermer('fenConseils')">
+    <div class="bg-white rounded-xl shadow-2xl w-[720px] max-w-[95vw] p-6 text-[13px] text-slate-700 leading-relaxed">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-lightbulb text-amber-500"></i> Conseils pour un bon CV</h2>
+        <button type="button" onclick="fermer('fenConseils')" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <ul class="space-y-2 list-none">
+        <li><b>Une page, un CV par candidature.</b> Adaptez le titre, l'accroche et l'ordre des expériences à chaque offre. Le bouton <i class="fa-solid fa-plus"></i> à côté du profil crée une copie à adapter, avec ses propres couleurs (celles de l'entreprise, par exemple).</li>
+        <li><b>Le titre, c'est le poste visé</b>, avec les mots de l'annonce : « Assistante commerciale », pas « CV » ni « Recherche d'emploi ».</li>
+        <li><b>Reprenez les mots-clés de l'offre</b> quand ils vous décrivent vraiment : beaucoup d'entreprises trient les CV avec un logiciel qui les cherche.</li>
+        <li><b>Des faits, pas des adjectifs.</b> Commencez chaque mission par un verbe d'action (accueillir, gérer, organiser…) et chiffrez quand c'est possible : « 80 clients par jour », « équipe de 5 ».</li>
+        <li><b>Du plus récent au plus ancien.</b> Les vieilles expériences tiennent en une ligne, ou se regroupent.</li>
+        <li><b>Premier emploi ?</b> Stages, jobs d'été, babysitting, bénévolat, projets d'études et associations comptent. Mettez la formation en avant.</li>
+        <li><b>Rien d'obligatoire</b> sur la photo, l'âge, la situation familiale ou l'adresse : la ville suffit.</li>
+        <li><b>Une adresse e-mail sérieuse</b> (prenom.nom@…), un numéro joignable, un profil LinkedIn à jour si vous en avez un.</li>
+        <li><b>Zéro faute.</b> Relisez à voix haute et faites relire par quelqu'un d'autre.</li>
+        <li><b>Envoyez le PDF, jamais le fichier HTML</b>, nommé par exemple <i>Prenom_Nom_CV.pdf</i>. Un bandeau rouge en haut signale que le contenu dépasse la page.</li>
+        <li><b>Avec une IA :</b> elle rédige bien mais peut inventer ou exagérer. Vérifiez chaque ligne : en entretien, on vous interrogera dessus.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    /* ===== MODÈLE : contenu par défaut (avec conseils), affichage et assistant IA ===== */
+    const DEFAUT = {
+      nom: 'Prénom NOM',
+      titre: 'Poste recherché',
+      sousTitre: 'Spécialité · ce qui vous distingue',
+      accroche: "3 ou 4 lignes qui donnent envie de lire la suite : qui vous êtes, ce que vous savez faire, ce que vous cherchez. Exemple : « Étudiante en BTS commerce, à l'aise avec la clientèle, je cherche une alternance en vente dès septembre. »",
+      contact: { ville: 'Ville (département)', email: 'prenom.nom@email.fr', telephone: '06 00 00 00 00', linkedin: '' },
+      outils: ['Logiciels maîtrisés (Word, Excel, Canva…)', 'Outils du métier (caisse, logiciel de gestion…)', 'Gardez ce qui sert pour le poste'],
+      langues: ['Français : langue maternelle', 'Anglais : niveau (A2, B1, B2, C1…)'],
+      divers: ['Permis B', 'Bénévolat, BAFA, PSC1…'],
+      interets: ['Sport (lequel ?)', 'Musique', 'Lecture', 'Voyages'],
+      experiences: [
+        { poste: 'Intitulé du poste', dates: 'Depuis 2025', duree: '', entreprise: 'Entreprise, Ville — activité en quelques mots',
+          missions: ["Commencez par un verbe d'action : accueillir, conseiller, gérer, organiser…",
+                     'Soyez concret et chiffrez si possible : « Accueil de 80 clients par jour ».',
+                     'Mettez en premier ce qui intéresse le recruteur du poste visé.',
+                     "Premier emploi : stages, jobs d'été, babysitting et projets d'études comptent aussi."] },
+        { poste: 'Expérience précédente', dates: '2023-2024', duree: '1 an', entreprise: 'Entreprise, Ville',
+          missions: ['Deux ou trois missions suffisent pour une expérience plus ancienne.'] },
+        { poste: "Stage ou job d'été", dates: '2022', duree: '2 mois', entreprise: 'Entreprise, Ville — une ligne suffit', missions: [] },
+      ],
+      formations: [
+        { diplome: 'Diplôme le plus récent (ou en cours)', annee: '2025', etablissement: 'Établissement, Ville — spécialité, mention, alternance…' },
+        { diplome: 'Diplôme précédent', annee: '2023', etablissement: 'Établissement, Ville' },
+        { diplome: 'Baccalauréat (série ou spécialités)', annee: '2021', etablissement: 'Lycée, Ville — inutile de citer le brevet si vous avez le bac' },
+      ],
+      competences: [
+        { titre: 'Savoir-faire', items: ['Ce que vous savez faire, utile pour le poste', "Les mots-clés de l'offre", 'Du concret : « Encaissement, gestion de caisse »', 'Pas de liste générique'] },
+        { titre: 'Qualités', items: ['3 ou 4 qualités, prouvées par vos expériences', 'Ponctualité', 'Travail en équipe', 'Sens du service'] },
+      ],
+    };
+
+    const ec = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const liste = v => Array.isArray(v) ? v.filter(x => x != null && String(x).trim() !== '') : [];
+
+    function iconePour(t) {
+      const s = String(t).toLowerCase();
+      const table = [[/permis|voiture|véhicule/, 'fa-car'], [/sport|foot|hand|basket|course|running|danse|natation|vélo|rugby|tennis|fitness|muscu/, 'fa-person-running'],
+        [/musique|chant|guitare|piano|concert/, 'fa-music'], [/lecture|livre|écriture|roman/, 'fa-book'], [/voyage/, 'fa-plane'],
+        [/cuisine|pâtisserie|gastronomie/, 'fa-utensils'], [/jeu|gaming/, 'fa-gamepad'], [/photo/, 'fa-camera'],
+        [/cinéma|film|série/, 'fa-film'], [/dessin|peinture|art|création/, 'fa-palette'], [/bénévol|association|bafa|psc|secouris/, 'fa-hand-holding-heart'],
+        [/nature|randonnée|jardin|animaux|équitation|cheval/, 'fa-leaf'], [/informatique|tech|code|\bia\b/, 'fa-laptop-code']];
+      for (const [re, ic] of table) if (re.test(s)) return ic;
+      return 'fa-star';
+    }
+
+    function titreGauche(t) {
+      return '<h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> ' + t + '</h3>';
+    }
+    function titreDroite(t, icone) {
+      return '<h3 contenteditable="false" class="text-xs font-black cv-text-accent uppercase tracking-wider pb-1 mb-2 border-b-2 border-slate-100 flex items-center gap-2"><span class="w-5 h-5 rounded-full cv-bg-accent text-white flex items-center justify-center text-[9px]"><i class="fa-solid ' + icone + '"></i></span> ' + t + '</h3>';
+    }
+    // Drapeau rond pour une langue connue, sinon une icône
+    const DRAPEAUX = [
+      [/fran[cç]ais|french|franc[ée]s|franz[öo]sisch|francese/, 'fr'],
+      [/anglais|english|englisch|ingl[ée]s|inglese/, 'gb'],
+      [/espagnol|castillan|spanish|spanisch|espa[ñn]ol|castellano|spagnolo/, 'es'],
+      [/allemand|german|deutsch|alem[áa]n|tedesco/, 'de'],
+      [/itali(?:en|an|ano|enisch)/, 'it'],
+      [/portugais|portugu[eê]s|portuguese|portugiesisch|portoghese/, 'pt'],
+      [/flamand|flemish|vlaams/, 'be'],
+      [/n[ée]erlandais|dutch|nederlands|holl[äa]ndisch|niederl[äa]ndisch/, 'nl'],
+      [/polonais|polish|polski|polnisch/, 'pl'],
+      [/roumain|romanian|rom[âa]n[ăa]|rum[äa]nisch/, 'ro'],
+      [/russe|russian|russisch|русский/, 'ru'],
+      [/ukrainien|ukrainian|українська/, 'ua'],
+      [/turc|turkish|t[üu]rk[çc]e|t[üu]rkisch/, 'tr'],
+      [/grec|greek|griechisch|ελληνικά/, 'gr'],
+      [/su[ée]dois|swedish|svenska|schwedisch/, 'se'],
+      [/norv[ée]gien|norwegian|norsk/, 'no'],
+      [/danois|danish|dansk/, 'dk'],
+      [/finnois|finnish|suomi/, 'fi'],
+      [/tch[èe]que|czech|[čc]e[šs]tina|tschechisch/, 'cz'],
+      [/hongrois|hungarian|magyar/, 'hu'],
+      [/chinois|mandarin|chinese|中文|汉语|普通话/, 'cn'],
+      [/japonais|japanese|日本語|nihongo/, 'jp'],
+      [/cor[ée]en|korean|한국어/, 'kr'],
+      [/vietnamien|vietnamese|ti[ếe]ng vi[ệe]t/, 'vn'],
+      [/hindi|हिन्दी|हिंदी/, 'in']];
+    function ligneLangue(texte) {
+      const nom = String(texte).toLowerCase().split(':')[0];
+      const t = DRAPEAUX.find(([re]) => re.test(nom));
+      const ic = t ? '<img src="https://flagcdn.com/w40/' + t[1] + '.png" srcset="https://flagcdn.com/w80/' + t[1] + '.png 2x" alt="" class="w-[18px] h-[18px] rounded-full object-cover border border-slate-700 shrink-0">'
+                   : '<i class="fa-solid fa-language cv-text-accent2 text-[10px] w-3.5 text-center"></i>';
+      return '<li data-item class="flex items-center gap-2">' + ic + '<span contenteditable="false" data-f="langue">' + ec(texte) + '</span></li>';
+    }
+    // Le drapeau suit le texte : « Anglais » devenu « Français » change aussi de drapeau
+    function majDrapeau(el, final) {
+      const old = el.previousElementSibling;
+      if (!old || !old.matches('img[src*="flagcdn.com"], i.fa-language')) return;
+      const tmp = document.createElement('ul'); tmp.innerHTML = ligneLangue(el.textContent);
+      const neuf = tmp.querySelector('li').firstElementChild;
+      if (neuf.tagName !== 'IMG' && !final) return;   // pendant la frappe, on n'enlève pas le drapeau
+      if (old.tagName === 'IMG' && neuf.tagName === 'IMG') { old.src = neuf.getAttribute('src'); old.srcset = neuf.getAttribute('srcset'); }
+      else if (old.outerHTML !== neuf.outerHTML) old.replaceWith(neuf);
+    }
+    ['input', 'focusout'].forEach(ev => document.addEventListener(ev, e => {
+      const el = e.target.closest && e.target.closest('#cvContent [contenteditable="true"]');
+      if (el) majDrapeau(el, ev === 'focusout');
+    }));
+    function ligneIcone(f, texte, icone) {
+      return '<li data-item class="flex items-center gap-2"><i class="fa-solid ' + icone + ' cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="' + f + '">' + ec(texte) + '</span></li>';
+    }
+
+    function rendreCV(d) {
+      d = d || {};
+      const c = d.contact || {};
+      const exps = liste(d.experiences), forms = liste(d.formations), comps = liste(d.competences);
+      let g = '';
+      g += '<div class="cv-zoom"><div style="min-height: 225px !important;" class="cv-bg-accent text-white p-5 pt-7 pb-10 slanted-divider text-center relative">'
+        + '<img class="cv-photo" alt="Photo"' + (d.__photo ? ' src="' + ec(d.__photo) + '"' : '') + '>'
+        + '<h2 contenteditable="false" data-f="nom" class="cv-nom text-[2.3rem] font-name-oswald font-bold italic leading-tight tracking-wide drop-shadow-sm">' + ec(d.nom) + '</h2>'
+        + '<p contenteditable="false" data-f="titre" style="font-size: 13.5px !important; white-space: pre-line;" class="font-bold tracking-[0.18em] uppercase text-white/90 mt-3 leading-relaxed">' + ec(d.titre) + '</p>'
+        + '<p contenteditable="false" data-f="sousTitre" class="text-[11px] text-white/80 mt-1.5 tracking-wide">' + ec(d.sousTitre) + '</p></div>'
+        + '<div class="px-5 py-2 space-y-4">';
+      if (d.accroche) g += '<div class="avoid-break" style="margin-top: 26px">' + titreGauche('Profil') + '<p contenteditable="false" data-f="accroche" class="text-[11px] leading-snug text-slate-200">' + ec(d.accroche) + '</p></div>';
+      const lc = [['ville', 'fa-solid fa-location-dot'], ['email', 'fa-solid fa-envelope'], ['telephone', 'fa-solid fa-phone'], ['linkedin', 'fa-brands fa-linkedin']].filter(([k]) => c[k]);
+      if (lc.length) g += '<div class="avoid-break">' + titreGauche('Contact') + '<ul class="space-y-1.5 text-[11.5px]">'
+        + lc.map(([k, ic]) => '<li class="flex items-center gap-2.5"><span class="text-slate-300 w-3.5 text-center"><i class="' + ic + '"></i></span><span contenteditable="false" data-f="' + k + '" class="text-slate-200 break-all">' + ec(c[k]) + '</span></li>').join('')
+        + '</ul></div>';
+      const blocListe = (titre, f, items, ic) => items.length ? '<div class="avoid-break">' + titreGauche(titre) + '<ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1">' + items.map(x => ligneIcone(f, x, ic(x))).join('') + '</ul></div>' : '';
+      g += blocListe('Outils & logiciels', 'outil', liste(d.outils), () => 'fa-check');
+      const lg = liste(d.langues);
+      if (lg.length) g += '<div class="avoid-break">' + titreGauche('Langues') + '<ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1">' + lg.map(ligneLangue).join('') + '</ul></div>';
+      g += blocListe('Divers', 'divers', liste(d.divers), x => iconePour(x) === 'fa-star' ? 'fa-circle-info' : iconePour(x));
+      const it = liste(d.interets);
+      if (it.length) g += '<div class="avoid-break">' + titreGauche("Centres d'intérêt") + '<ul class="grid grid-cols-2 gap-y-1.5 text-[11px] text-slate-200">' + it.map(x => ligneIcone('interet', x, iconePour(x))).join('') + '</ul></div>';
+      g += '</div></div>'
+        + '<div class="cv-zoom p-4 pt-1 border-t cv-border-side text-center md:text-left avoid-break"><p contenteditable="false" class="text-[8px] text-slate-400">CV ' + ec(d.nom) + ' — <span data-annee>' + new Date().getFullYear() + '</span></p></div>';
+
+      let r = '<div class="cv-zoom space-y-3.5">';
+      if (exps.length) {
+        r += '<div class="avoid-break">' + titreDroite('Expériences professionnelles', 'fa-briefcase') + '<div class="relative border-l-2 border-slate-200 pl-4 ml-2.5 space-y-2.5">';
+        exps.forEach((x, i) => {
+          const un = i === 0, m = liste(x.missions);
+          r += '<div data-item data-bloc="exp" class="text-[10px]' + (un ? ' bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-100' : '') + '">'
+            + '<div class="absolute ' + (un ? '-left-[23px] top-[13px] cv-bg-accent' : '-left-[21px] top-1 bg-slate-300') + ' w-2 h-2 rounded-full"></div>'
+            + '<div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">' + ec(x.poste) + '</span>'
+            + '<div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="' + (un ? 'cv-text-accent font-black text-[8.5px]' : 'text-slate-400 text-[9px] font-bold') + ' whitespace-nowrap">' + ec(x.dates) + '</span>'
+            + (x.duree ? '<span contenteditable="false" data-f="duree" class="text-slate-500 italic text-[8.5px] whitespace-nowrap">' + ec(x.duree) + '</span>' : '') + '</div></div>'
+            + '<p contenteditable="false" data-f="entreprise" class="' + (un ? 'text-slate-600 font-medium mb-1' : 'text-slate-500 text-[8.5px] mb-0.5') + '">' + ec(x.entreprise) + '</p>'
+            + (m.length ? '<ul class="list-disc pl-4 space-y-0.5 text-slate-600 leading-snug">' + m.map(t => '<li data-item contenteditable="false" data-f="mission">' + ec(t) + '</li>').join('') + '</ul>' : '')
+            + '</div>';
+        });
+        r += '</div></div>';
+      }
+      if (forms.length) {
+        r += '<div class="avoid-break">' + titreDroite('Formation', 'fa-graduation-cap') + '<div class="relative border-l-2 border-slate-200 pl-4 ml-2.5 space-y-1.5">';
+        forms.forEach((x, i) => {
+          r += '<div data-item data-bloc="formation" class="text-[10px]"><div class="absolute -left-[21px] top-1 w-2 h-2 rounded-full ' + (i < 2 ? 'cv-bg-accent' : 'bg-slate-300') + '"></div>'
+            + '<div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="diplome" class="font-extrabold text-slate-800 uppercase text-[9.5px]">' + ec(x.diplome) + '</span>'
+            + '<span contenteditable="false" data-f="annee" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">' + ec(x.annee) + '</span></div>'
+            + '<p contenteditable="false" data-f="etablissement" class="text-slate-500 text-[9px]">' + ec(x.etablissement) + '</p></div>';
+        });
+        r += '</div></div>';
+      }
+      if (comps.length) {
+        r += '<div class="avoid-break">' + titreDroite('Compétences clés', 'fa-cogs') + '<div class="pl-2">';
+        comps.forEach(x => {
+          r += '<div data-item data-bloc="competence"><p contenteditable="false" data-f="titre" class="text-[10px] font-bold cv-text-accent uppercase tracking-wide mb-1">' + ec(x.titre) + '</p>'
+            + '<ul class="grid grid-cols-2 gap-x-6 gap-y-0.5 list-disc pl-4 text-[10px] text-slate-600 leading-snug mb-2">' + liste(x.items).map(t => '<li data-item contenteditable="false" data-f="item">' + ec(t) + '</li>').join('') + '</ul></div>';
+        });
+        r += '</div></div>';
+      }
+      r += '</div>';
+
+      const cv = document.getElementById('cvContent');
+      cv.innerHTML = '<div class="cv-bg-side text-slate-200 w-full md:w-[40%] flex flex-col justify-between">' + g + '</div>'
+                   + '<div id="rightCol" class="w-full md:w-[60%] p-5 md:p-6 flex flex-col bg-white overflow-hidden">' + r + '</div>';
+      cv.removeAttribute('data-vierge');
+    }
+
+    // Lecture du CV affiché (profil courant), pour l'envoyer à l'IA
+    function extraireCV() {
+      const cv = document.getElementById('cvContent');
+      const vis = el => !el.closest('.profil-off');
+      const T = (root, f) => { const el = [...root.querySelectorAll('[data-f="' + f + '"]')].find(vis); return el ? el.innerText.trim() : ''; };
+      const L = (root, f) => [...root.querySelectorAll('[data-f="' + f + '"]')].filter(vis).map(x => x.innerText.trim());
+      const B = b => [...cv.querySelectorAll('[data-bloc="' + b + '"]')].filter(vis);
+      return {
+        nom: T(cv, 'nom'), titre: T(cv, 'titre'), sousTitre: T(cv, 'sousTitre'), accroche: T(cv, 'accroche'),
+        contact: { ville: T(cv, 'ville'), email: T(cv, 'email'), telephone: T(cv, 'telephone'), linkedin: T(cv, 'linkedin') },
+        outils: L(cv, 'outil'), langues: L(cv, 'langue'), divers: L(cv, 'divers'), interets: L(cv, 'interet'),
+        experiences: B('exp').map(b => ({ poste: T(b, 'poste'), dates: T(b, 'dates'), duree: T(b, 'duree'), entreprise: T(b, 'entreprise'), missions: L(b, 'mission') })),
+        formations: B('formation').map(b => ({ diplome: T(b, 'diplome'), annee: T(b, 'annee'), etablissement: T(b, 'etablissement') })),
+        competences: B('competence').map(b => ({ titre: T(b, 'titre'), items: L(b, 'item') })),
+      };
+    }
+
+    const SCHEMA = {
+      nom: 'Prénom NOM',
+      titre: 'Intitulé du poste visé, 2 à 5 mots',
+      sousTitre: 'Une courte ligne : spécialité ou atouts, séparés par ·',
+      accroche: '3 ou 4 phrases, 300 caractères au plus',
+      contact: { ville: 'Ville (département)', email: '', telephone: '', linkedin: '' },
+      outils: ['6 au plus : logiciels et outils maîtrisés'],
+      langues: ['Langue : niveau'],
+      divers: ['Permis, certificats, engagements…'],
+      interets: ['6 au plus, précis : « Handball en club » plutôt que « Sport »'],
+      experiences: [{ poste: 'Intitulé', dates: 'AAAA-AAAA ou Depuis AAAA', duree: 'ex. 2 ans (facultatif)', entreprise: 'Entreprise, Ville — activité', missions: ["Verbe d'action + tâche concrète, 20 mots au plus"] }],
+      formations: [{ diplome: 'Intitulé du diplôme', annee: 'AAAA', etablissement: 'Établissement, Ville — précisions' }],
+      competences: [{ titre: 'Nom du groupe', items: ['4 éléments au plus par groupe'] }],
+    };
+
+    const CONSEIL_SITUATION = {
+      "Étudiant(e), premier emploi": 'Le candidat débute : mets la formation, les stages, les jobs, les projets et les engagements en avant, et fais ressortir les qualités prouvées par ces expériences.',
+      "Recherche de stage ou d'alternance": "Le candidat cherche un stage ou une alternance : précise dans le titre ou le sous-titre le type de contrat, le rythme et la date de début s'ils sont donnés, et mets la formation en cours en avant.",
+      'Reconversion professionnelle': 'Le candidat se reconvertit : fais ressortir les compétences transférables vers le poste visé et la formation liée au nouveau métier, sans renier le parcours passé.',
+    };
+
+    function valeursFormulaire() {
+      const v = {};
+      document.querySelectorAll('[data-ia]').forEach(el => v[el.dataset.ia] = el.value.trim());
+      return v;
+    }
+
+    function construirePrompt() {
+      const v = valeursFormulaire();
+      const lignes = [
+        "Tu es un conseiller en recrutement. Rédige le contenu d'un CV en français à partir des informations ci-dessous.",
+        '',
+        'RÈGLES',
+        "- N'invente aucun fait : ni employeur, ni lieu, ni date, ni diplôme, ni chiffre. Si l'un d'eux manque, laisse le champ vide (\"\").",
+        "- Mais ne rends pas un CV vide : quand le candidat en dit peu, complète avec le contenu le plus probable pour ce métier et ce diplôme (tâches habituelles d'un stagiaire ou d'un salarié à ce poste, compétences enseignées dans ce diplôme, outils courants du métier, accroche adaptée). 2 à 4 missions par expérience, 2 groupes de 4 compétences.",
+        "- Style professionnel et concret : chaque mission commence par un verbe d'action ; un chiffre seulement s'il est donné.",
+        '- Le CV doit tenir sur UNE page A4 : accroche de 300 caractères au plus ; 4 expériences détaillées au plus, les plus utiles pour le poste visé, avec 2 à 4 missions chacune (20 mots au plus par mission) ; les expériences anciennes ou courtes peuvent être regroupées en une ligne sans mission ; 4 formations au plus ; 2 groupes de compétences de 4 éléments au plus.',
+        '- Classe expériences et formations de la plus récente à la plus ancienne.',
+        '- Aucune donnée sensible : ni âge, ni situation familiale, ni adresse complète.',
+        "- Si une offre d'emploi est fournie, mets en avant ce qui y répond et reprends ses mots-clés quand ils décrivent vraiment le candidat.",
+        "- Pas de formule creuse ni d'affirmation sans preuve (« je maîtrise l'ensemble des outils du métier », « motivé et dynamique ») : montre plutôt ce que le candidat a fait.",
+      ];
+      if (CONSEIL_SITUATION[v.situation]) lignes.push('- ' + CONSEIL_SITUATION[v.situation]);
+      const questions = $('iaQuestions').checked;
+      if (questions) lignes.push('', 'MÉTHODE EN DEUX TEMPS',
+        "1. D'abord, vérifie si les informations suffisent pour un bon CV : pour chaque expérience, l'entreprise, le lieu, les dates et 2 ou 3 tâches concrètes ; pour chaque formation, l'année et l'établissement ; des savoir-faire précis ; des qualités appuyées par un exemple.",
+        "   S'il manque quelque chose d'important, NE RÉDIGE PAS ENCORE le CV. Pose-moi tes questions : 12 au plus, numérotées, courtes, en langage simple.",
+        "   Pour m'aider à me souvenir, propose pour chaque expérience une liste des tâches habituelles de ce métier, à cocher (« Parmi ces tâches, lesquelles as-tu faites ? »), et demande les outils, machines ou logiciels utilisés.",
+        "2. Quand j'ai répondu (ou si je t'écris « rédige »), rédige le CV : ce que j'ai dit ou coché va tel quel ; ce qui reste vide, complète-le avec le contenu le plus probable pour ce métier.",
+        '   Si tout est déjà suffisant, passe directement à cette étape.');
+      lignes.push('', 'FORMAT DE LA RÉPONSE',
+        (questions ? 'Le CV final, à la deuxième étape, est' : 'Réponds avec') + " uniquement un objet JSON valide, sans aucun texte avant ou après, avec exactement ces clés (les valeurs ci-dessous décrivent ce qu'il faut mettre) :",
+        JSON.stringify(SCHEMA, null, 2), '', 'INFORMATIONS DU CANDIDAT');
+      const champ = (titre, val) => { if (val) lignes.push(titre + ' : ' + val); };
+      champ('Nom', v.nom); champ('Poste recherché', v.poste); champ('Situation', v.situation); champ('Ville', v.ville);
+      champ('E-mail', v.email); champ('Téléphone', v.telephone); champ('LinkedIn', v.linkedin);
+      if (v.experiences) lignes.push('', 'Expériences :', v.experiences);
+      if (v.formations) lignes.push('', 'Formations :', v.formations);
+      if (v.competences) lignes.push('', 'Outils et savoir-faire :', v.competences);
+      if (v.divers) lignes.push('', 'Langues, permis, loisirs, autres :', v.divers);
+      if (v.atouts) lignes.push('', 'À mettre en avant :', v.atouts);
+      if (v.offre) lignes.push('', "OFFRE D'EMPLOI VISÉE", v.offre);
+      if ($('iaJoindre').checked) lignes.push('', 'CV ACTUEL, À AMÉLIORER (même format JSON)', JSON.stringify(extraireCV(), null, 2));
+      return lignes.join('\n');
+    }
+
+    function copierPrompt() {
+      const p = construirePrompt();
+      const zone = $('iaPrompt');
+      zone.value = p;
+      const ok = () => { $('iaCopie').textContent = '✓ Copié : collez-le dans votre IA (Ctrl+V)'; setTimeout(() => $('iaCopie').textContent = '', 6000); };
+      const secours = () => { zone.classList.remove('hidden'); zone.select(); try { document.execCommand('copy'); ok(); } catch (e) { $('iaCopie').textContent = 'Copiez le texte ci-dessous (Ctrl+C)'; } };
+      if (navigator.clipboard) navigator.clipboard.writeText(p).then(ok, secours); else secours();
+    }
+
+    async function importerReponse() {
+      const brut = $('iaReponse').value;
+      const a = brut.indexOf('{'), b = brut.lastIndexOf('}');
+      $('iaErreur').textContent = '';
+      if (a < 0 || b <= a) { $('iaErreur').textContent = "Je ne trouve pas de bloc { … } dans la réponse. Recopiez toute la réponse de l'IA."; return; }
+      let d;
+      try { d = JSON.parse(brut.slice(a, b + 1)); }
+      catch (e) { $('iaErreur').textContent = "La réponse est incomplète ou mal formée. Demandez à l'IA : « Renvoie uniquement le JSON valide »."; return; }
+      if (!d || typeof d !== 'object' || (!d.nom && !Array.isArray(d.experiences))) { $('iaErreur').textContent = "Ce JSON ne ressemble pas à un CV (pas de nom ni d'expériences)."; return; }
+      if (!(await boite({ texte: "Remplacer tout le contenu du CV par la réponse de l'IA ?\nLes profils sont remis à un seul, l'apparence est conservée. (Ctrl+Z pour revenir en arrière)", ok: 'Remplacer' }))) return;
+      memoriser();
+      if (isEditMode) toggleEditMode();
+      const theme = themeDe(profilActif());
+      const ph = document.querySelector('#cvContent .cv-photo');
+      d.__photo = ph ? ph.getAttribute('src') : '';
+      rendreCV(d);
+      const label = String(d.titre || 'Mon CV').replace(/\s+/g, ' ').trim();
+      PROFILS = [{ id: 'p' + Date.now().toString(36), label, theme }];
+      remplirSelect(); applyProfil(PROFILS[0].id);
+      fermer('fenIA');
+      window.scrollTo(0, 0);
+      nettoyerMarqueurs();
+      const manques = trousCV(d);
+      let msg = "CV rempli. L'IA a complété ce que vous n'avez pas donné avec ce qui est habituel pour ce métier : relisez chaque ligne et retirez ce que vous n'avez pas fait (bouton Modifier, puis ✕).";
+      if (manques.length) msg += "\n\nÀ compléter :\n• " + manques.join('\n• ');
+      setTimeout(() => boite({ texte: msg, seulOk: true }), 300);
+    }
+
+    // Par sécurité : retire un « [à vérifier] » qu'une IA aurait laissé dans le texte
+    const RE_AV = /\s*[\[(]\s*[àaÀA]\s*v[ée]rifi(?:er|é|ée)\s*[\])]\s*[:\-–]?/gi;
+    function nettoyerMarqueurs() {
+      document.querySelectorAll('#cvContent [data-f]').forEach(el => {
+        const t = el.textContent;
+        RE_AV.lastIndex = 0;
+        if (RE_AV.test(t)) el.textContent = t.replace(RE_AV, ' ').replace(/[ \t]{2,}/g, ' ').replace(/ +([,.)])/g, '$1').replace(/\(\s*\)/g, '').trim();
+      });
+    }
+
+    // Ce qui manque dans un CV importé, pour le signaler
+    function trousCV(d) {
+      const m = [], exps = liste(d.experiences), forms = liste(d.formations);
+      exps.forEach(x => {
+        const nom = x.poste || 'une expérience', t = [];
+        if (!liste(x.missions).length) t.push('les tâches');
+        if (!x.entreprise) t.push("l'entreprise");
+        if (!x.dates) t.push('les dates');
+        if (t.length) m.push(nom + ' : ' + t.join(', '));
+      });
+      forms.forEach(x => {
+        const t = [];
+        if (!x.annee) t.push("l'année");
+        if (!x.etablissement) t.push("l'établissement");
+        if (t.length) m.push((x.diplome || 'une formation') + ' : ' + t.join(', '));
+      });
+      if (!exps.length) m.push('aucune expérience (stages, jobs, bénévolat comptent aussi)');
+      if (!(d.contact || {}).email && !(d.contact || {}).telephone) m.push('ni e-mail ni téléphone');
+      return m;
+    }
+
+    function ouvrir(id) { $(id).classList.remove('hidden'); }
+    function fermer(id) { $(id).classList.add('hidden'); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (document.getElementById('cvContent').hasAttribute('data-vierge')) rendreCV(DEFAUT);
+      // Le formulaire se souvient de ce qui a été saisi (dans ce navigateur seulement)
+      let memo = {};
+      try { memo = JSON.parse(localStorage.getItem('cvModeleAssistant') || '{}'); } catch (e) {}
+      document.querySelectorAll('[data-ia]').forEach(el => {
+        if (memo[el.dataset.ia]) el.value = memo[el.dataset.ia];
+        el.addEventListener('input', () => { try { localStorage.setItem('cvModeleAssistant', JSON.stringify(valeursFormulaire())); } catch (e) {} });
+      });
+    });
+  </script>
+
+  <!-- Profils et apparence, mis à jour à chaque enregistrement -->
+  <script type="application/json" id="cvProfils">
+[
+  { "id": "p1", "label": "Mon CV" }
+]
+  </script>
+
+  <script>
+    /* ===== PROFILS =====
+       Un bloc avec data-show="fe sage" n'apparaît que dans ces profils ; un bloc sans data-show apparaît partout.
+       Tout se gère depuis la barre : + (nouveau profil), renommer, supprimer, et en mode Modifier les boutons de chaque bloc.
+       On peut ouvrir directement un profil avec ?profil=fe dans l'adresse. */
+    let PROFILS = JSON.parse(document.getElementById('cvProfils').textContent);
+
+    const THEME_DEFAUT = { accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter', fontName: 'Oswald', zoom: 100, photo: false };
+    // Thèmes prêts à l'emploi : un clic applique couleurs et polices
+    const PRESETS = [
+      { nom: 'Terracotta', accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter',         fontName: 'Oswald' },
+      { nom: 'Bleu pro',   accent: '#1d4ed8', accent2: '#93c5fd', side: '#1e293b', font: 'Open Sans',     fontName: 'Montserrat' },
+      { nom: 'Océan',      accent: '#0e7490', accent2: '#67e8f9', side: '#0f2e3a', font: 'Source Sans 3', fontName: 'Montserrat' },
+      { nom: 'Forêt',      accent: '#047857', accent2: '#6ee7b7', side: '#1f2937', font: 'Nunito Sans',   fontName: 'Bebas Neue' },
+      { nom: 'Classique',  accent: '#8b1e3f', accent2: '#f4a3b8', side: '#2b2530', font: 'Georgia',       fontName: 'Playfair Display' },
+      { nom: 'Néon',       accent: '#6d28d9', accent2: '#c4b5fd', side: '#1e1b4b', font: 'Poppins',       fontName: 'Poppins' },
+      { nom: 'Soleil',     accent: '#c2410c', accent2: '#fdba74', side: '#292524', font: 'Lato',          fontName: 'Oswald' },
+      { nom: 'Sobre',      accent: '#334155', accent2: '#cbd5e1', side: '#0f172a', font: 'Roboto',        fontName: 'Roboto Slab' },
+    ];
+    const POLICES = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Source Sans 3', 'Nunito Sans', 'Poppins', 'Arial', 'Calibri', 'Georgia'];
+    const POLICES_NOM = ['Oswald', 'Bebas Neue', 'Montserrat', 'Playfair Display', 'Roboto Slab', 'Poppins', 'Inter', 'Georgia'];
+
+    let isEditMode = false;
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    // data-show absent = visible dans tous les profils (null)
+    function idsDe(el) { return el.hasAttribute('data-show') ? el.dataset.show.split(/\s+/).filter(Boolean) : null; }
+    function setIds(el, ids) { el.dataset.show = ids.join(' '); }
+    function visibleDans(el, id) { const ids = idsDe(el); return ids === null || ids.includes(id); }
+    function profilActif() { return PROFILS.find(p => p.id === document.body.dataset.profilActif) || PROFILS[0]; }
+
+    function remplirSelect() {
+      $('profilSelect').innerHTML = PROFILS.map(p => '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>').join('');
+    }
+
+    function applyProfil(id) {
+      if (!PROFILS.some(p => p.id === id)) id = PROFILS[0].id;
+      const fantomes = isEditMode && $('voirMasques').checked;
+      document.querySelectorAll('#cvContent [data-show]').forEach(el => {
+        const off = !idsDe(el).includes(id);
+        const ghost = off && fantomes && el.hasAttribute('data-item');
+        el.classList.toggle('profil-off', off && !ghost);
+        el.classList.toggle('profil-ghost', ghost);
+      });
+      document.body.dataset.profilActif = id;
+      majAnnees();
+      $('profilSelect').value = id;
+      document.title = 'CV ' + ((document.querySelector('#cvContent [data-f="nom"]') || {}).innerText || '') + ' - ' + profilActif().label;   // nom proposé pour le PDF
+      appliquerTheme();
+      if (isEditMode) { removeItemTools(); addItemTools(); majReserve(); }
+      checkOverflow();
+    }
+
+    /* ----- Fenêtre de dialogue maison : Entrée = valider, Échap = annuler ----- */
+    function boite(o) {
+      return new Promise(fin => {
+        document.getElementById('boite')?.remove();
+        const f = document.createElement('div'); f.id = 'boite';
+        f.className = 'no-print fixed inset-0 z-[80] bg-slate-900/40 flex items-center justify-center';
+        f.innerHTML = '<div class="bg-white rounded-xl shadow-2xl w-[460px] max-w-[92vw] p-5 text-[13.5px] text-slate-700">'
+          + '<p class="whitespace-pre-line leading-relaxed"></p>'
+          + (o.saisie != null ? '<input class="b-in mt-3 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[13.5px]">' : '')
+          + '<div class="flex justify-end gap-2 mt-4">'
+          + (o.seulOk ? '' : '<button type="button" class="b-non px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50">' + (o.non || 'Annuler') + ' <span class="text-slate-400 text-[11px] ml-1">Échap</span></button>')
+          + '<button type="button" class="b-ok px-3 py-1.5 rounded-lg text-white font-semibold ' + (o.danger ? 'bg-red-600 hover:bg-red-500' : 'bg-slate-800 hover:bg-slate-700') + '">' + (o.ok || 'OK') + ' <span class="opacity-70 text-[11px] font-normal ml-1">Entrée</span></button></div></div>';
+        f.querySelector('p').textContent = o.texte;
+        const inp = f.querySelector('.b-in'); if (inp) inp.value = o.saisie;
+        const clavier = e => {
+          if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); oui(); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); non(); }
+        };
+        const finir = v => { f.remove(); document.removeEventListener('keydown', clavier, true); fin(v); };
+        const oui = () => finir(inp ? inp.value : true);
+        const non = () => finir(inp ? null : false);
+        document.addEventListener('keydown', clavier, true);
+        f.querySelector('.b-ok').onclick = oui;
+        const bn = f.querySelector('.b-non'); if (bn) bn.onclick = non;
+        f.addEventListener('mousedown', e => { if (e.target === f) non(); });
+        document.body.appendChild(f);
+        if (inp) { inp.focus(); inp.select(); } else f.querySelector('.b-ok').focus();
+      });
+    }
+
+    /* ----- Annuler / rétablir : Ctrl+Z / Ctrl+Y (blocs, profils, textes, apparence) ----- */
+    const HIST = { avant: [], apres: [], max: 80 };
+    function etatCV() {
+      const c = $('cvContent').cloneNode(true);
+      c.querySelectorAll('.item-tools').forEach(t => t.remove());
+      c.querySelectorAll('.flash-propre').forEach(e => e.classList.remove('flash-propre'));
+      return { html: c.innerHTML, profils: JSON.stringify(PROFILS), actif: document.body.dataset.profilActif };
+    }
+    function memoriser(e) {
+      HIST.avant.push(e || etatCV());
+      if (HIST.avant.length > HIST.max) HIST.avant.shift();
+      HIST.apres = [];
+      memoireAuto();
+    }
+    function restaurer(e) {
+      $('cvContent').innerHTML = e.html;
+      $('cvContent').querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', isEditMode ? 'true' : 'false'));
+      PROFILS = JSON.parse(e.profils);
+      remplirSelect(); applyProfil(e.actif);
+      memoireAuto();
+    }
+    function annuler() {
+      if (!HIST.avant.length) { signaler('Rien à annuler'); return; }
+      HIST.apres.push(etatCV()); restaurer(HIST.avant.pop()); signaler('Annulé · Ctrl+Y pour rétablir');
+    }
+    function retablir() {
+      if (!HIST.apres.length) { signaler('Rien à rétablir'); return; }
+      HIST.avant.push(etatCV()); restaurer(HIST.apres.pop()); signaler('Rétabli');
+    }
+    // Un texte modifié compte comme une action, une fois qu'on a quitté le champ
+    let avantSaisie = null;
+    document.addEventListener('focusin', e => {
+      if (isEditMode && e.target.closest && e.target.closest('#cvContent [contenteditable="true"]')) avantSaisie = etatCV();
+    });
+    document.addEventListener('focusout', () => {
+      if (avantSaisie && avantSaisie.html !== etatCV().html) memoriser(avantSaisie);
+      avantSaisie = null;
+    });
+    // Couleurs, taille : une seule étape par réglage, prise au premier mouvement
+    let avantReglage = null;
+    document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#apparence input')) avantReglage = etatCV(); }, true);
+    document.addEventListener('change', e => {
+      if (avantReglage && e.target.closest && e.target.closest('#apparence input[type=color], #apparence input[type=range]')) { memoriser(avantReglage); avantReglage = null; }
+    });
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('boite')) return;
+      if (e.key === 'Escape') {   // Échap ferme la fenêtre ouverte
+        if (!$('menuSauve').classList.contains('hidden')) { menuSauve(false); return; }
+        const ouverte = ['fenReserve', 'fenIA', 'fenConseils'].map(x => document.getElementById(x)).find(x => x && !x.classList.contains('hidden'));
+        if (ouverte) { if (ouverte.id === 'fenReserve') ouverte.remove(); else ouverte.classList.add('hidden'); }
+        return;
+      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      // dans un texte en cours de saisie, c'est l'annulation du navigateur qui joue
+      if (e.target.closest && e.target.closest('[contenteditable="true"], input, textarea, select')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); annuler(); }
+      else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); retablir(); }
+    });
+
+    /* ----- Sauvegarde JSON : tous les profils et leur contenu, réimportables dans une autre version du fichier ----- */
+    function exporterJSON() {
+      const e = etatCV();
+      const data = { format: 'cv-profils', version: 1, date: new Date().toISOString(), actif: e.actif, profils: JSON.parse(e.profils), contenu: e.html };
+      const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'CV_profils_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      signaler('Sauvegarde téléchargée : ' + data.profils.length + ' profil(s)');
+    }
+    // Menu de la flèche à côté d'Enregistrer
+    function menuSauve(ouvrir) {
+      const m = $('menuSauve');
+      m.classList.toggle('hidden', ouvrir === undefined ? !m.classList.contains('hidden') : !ouvrir);
+    }
+    document.addEventListener('mousedown', e => { const g = $('groupeSauve'); if (g && !g.contains(e.target)) $('menuSauve').classList.add('hidden'); });
+    function importerJSON(input) {
+      const f = input.files[0];
+      input.value = '';
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        let d;
+        try { d = JSON.parse(r.result); } catch (e) { boite({ texte: "Ce fichier n'est pas une sauvegarde lisible.", seulOk: true }); return; }
+        if (!d || d.format !== 'cv-profils' || !Array.isArray(d.profils) || !d.profils.length || typeof d.contenu !== 'string') {
+          boite({ texte: "Ce fichier n'est pas une sauvegarde de CV (bouton « Exporter »).", seulOk: true }); return;
+        }
+        const quand = d.date ? new Date(d.date).toLocaleString('fr-FR') : 'date inconnue';
+        if (!(await boite({ texte: 'Remplacer tout le contenu par cette sauvegarde ?\n\n' + d.profils.length + ' profil(s) : ' + d.profils.map(p => p.label).join(', ') + '\nSauvegardée le ' + quand + '\n\n(Ctrl+Z pour revenir en arrière)', ok: 'Importer' }))) return;
+        if (isEditMode) toggleEditMode();
+        memoriser();
+        restaurer({ html: d.contenu, profils: JSON.stringify(d.profils), actif: d.profils.some(p => p.id === d.actif) ? d.actif : d.profils[0].id });
+        signaler('Sauvegarde importée · pensez à Enregistrer');
+      };
+      r.readAsText(f);
+    }
+
+    /* ----- Mémoire du navigateur : copie automatique, proposée au prochain chargement si elle n'a pas été enregistrée ----- */
+    const CLE_AUTO = 'cvAuto:' + decodeURIComponent(location.pathname);
+    let memoirePrete = false, minuteurAuto = null;
+    // pour comparer deux états sans tenir compte du profil affiché ni du mode Modifier
+    const normCV = h => String(h).replace(/\s?profil-(off|ghost)/g, '').replace(/contenteditable="true"/g, 'contenteditable="false"').replace(/\s+/g, ' ');
+    function ecrireMemoire() {
+      if (!memoirePrete) return;
+      try { const e = etatCV(); localStorage.setItem(CLE_AUTO, JSON.stringify({ date: Date.now(), html: e.html, profils: e.profils, actif: e.actif })); } catch (err) {}
+    }
+    function memoireAuto() { clearTimeout(minuteurAuto); minuteurAuto = setTimeout(ecrireMemoire, 800); }
+    async function verifierMemoire() {
+      let m = null;
+      try { m = JSON.parse(localStorage.getItem(CLE_AUTO) || 'null'); } catch (e) {}
+      const e = etatCV();
+      if (m && m.html && !(normCV(m.html) === normCV(e.html) && m.profils === e.profils)) {
+        const profs = JSON.parse(m.profils);
+        memoriser();   // Ctrl+Z ramène la version du fichier
+        restaurer({ html: m.html, profils: m.profils, actif: profs.some(p => p.id === m.actif) ? m.actif : profs[0].id });
+        const quand = new Date(m.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+        signaler('Travail repris là où vous l\'aviez laissé (' + quand + ') · pensez à Enregistrer');
+      }
+      memoirePrete = true;
+      ecrireMemoire();
+    }
+    async function revenirAuFichier() {
+      if (!(await boite({ texte: "Revenir à la version du fichier ?\n\nLes modifications non enregistrées (gardées dans ce navigateur) seront perdues.", ok: 'Revenir au fichier', danger: true }))) return;
+      memoirePrete = false; clearTimeout(minuteurAuto);
+      try { localStorage.removeItem(CLE_AUTO); } catch (e) {}
+      sessionStorage.setItem('cvRetourFichier', '1');
+      location.reload();
+    }
+    window.addEventListener('load', () => {
+      if (sessionStorage.getItem('cvRetourFichier')) { sessionStorage.removeItem('cvRetourFichier'); setTimeout(() => signaler('Version du fichier rechargée'), 600); }
+    });
+    window.addEventListener('load', () => setTimeout(verifierMemoire, 400));
+    window.addEventListener('beforeunload', () => { clearTimeout(minuteurAuto); ecrireMemoire(); });
+    document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#cvContent, #apparence')) memoireAuto(); });
+    document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#apparence')) memoireAuto(); });
+
+    // Année du pied de page : suit l'année en cours, sauf si on l'a changée à la main
+    function majAnnees() {
+      const an = String(new Date().getFullYear());
+      document.querySelectorAll('#cvContent .cv-border-side > p').forEach(p => {   // CV importés avant cette version
+        if (!p.querySelector('[data-annee]') && /^CV .+ — \d{4}$/.test(p.textContent.trim()))
+          p.innerHTML = p.innerHTML.replace(/\d{4}(\s*)$/, '<span data-annee>' + an + '</span>$1');
+      });
+      document.querySelectorAll('#cvContent [data-annee]').forEach(e => { if (e.textContent !== an) e.textContent = an; });
+    }
+    document.addEventListener('input', e => {
+      const h = e.target.closest && e.target.closest('#cvContent [contenteditable="true"]');
+      if (h) h.querySelectorAll('[data-annee]').forEach(x => { if (x.textContent.trim() !== String(new Date().getFullYear())) x.removeAttribute('data-annee'); });
+    });
+
+    /* ----- Gestion des profils ----- */
+    async function nouveauProfil() {
+      const src = profilActif();
+      const label = await boite({ texte: 'Nom du nouveau profil.\nIl part d\'une copie du profil « ' + src.label + ' », que vous adaptez ensuite.', saisie: src.label + ' (copie)', ok: 'Créer' });
+      if (!label || !label.trim()) return;
+      memoriser();
+      const id = 'p' + Date.now().toString(36);
+      removeItemTools();
+      const copies = new Set();
+      Array.from(document.querySelectorAll('#cvContent [data-show]')).forEach(el => {
+        for (let a = el.parentElement; a; a = a.parentElement) if (copies.has(a)) return;
+        const ids = idsDe(el);
+        if (!ids.includes(src.id)) return;
+        if (ids.length === 1) {
+          // bloc propre au profil source : le nouveau profil reçoit sa propre copie, modifiable sans toucher l'original
+          const copie = el.cloneNode(true);
+          setIds(copie, [id]);
+          copie.querySelectorAll('[data-show]').forEach(d => setIds(d, idsDe(d).map(x => x === src.id ? id : x)));
+          el.after(copie);
+          copies.add(el);
+        } else {
+          setIds(el, ids.concat(id));   // bloc partagé : il reste partagé
+        }
+      });
+      PROFILS.push({ id, label: label.trim(), theme: Object.assign({}, themeDe(src)) });
+      remplirSelect();
+      applyProfil(id);
+    }
+
+    async function renommerProfil() {
+      const p = profilActif();
+      const label = await boite({ texte: 'Nouveau nom du profil :', saisie: p.label, ok: 'Renommer' });
+      if (!label || !label.trim()) return;
+      memoriser();
+      p.label = label.trim();
+      remplirSelect(); applyProfil(p.id);
+    }
+
+    async function supprimerProfil() {
+      if (PROFILS.length < 2) { boite({ texte: 'Il faut garder au moins un profil.', seulOk: true }); return; }
+      const p = profilActif();
+      if (!(await boite({ texte: 'Supprimer le profil « ' + p.label + ' » ?\n\nLes blocs propres à ce profil sont supprimés, les blocs partagés restent dans les autres profils. (Ctrl+Z pour revenir en arrière)', ok: 'Supprimer', danger: true }))) return;
+      memoriser();
+      removeItemTools();
+      document.querySelectorAll('#cvContent [data-show]').forEach(el => {
+        const ids = idsDe(el);
+        if (!ids.includes(p.id)) return;
+        const reste = ids.filter(x => x !== p.id);
+        if (reste.length) setIds(el, reste); else el.remove();
+      });
+      PROFILS = PROFILS.filter(x => x !== p);
+      remplirSelect(); applyProfil(PROFILS[0].id);
+    }
+
+    /* ----- Apparence (propre à chaque profil) ----- */
+    function themeDe(p) { return Object.assign({}, THEME_DEFAUT, p.theme || {}); }
+    function famille(f) { return (/\s/.test(f) ? "'" + f + "'" : f) + ', sans-serif'; }
+
+    function appliquerTheme() {
+      const t = themeDe(profilActif());
+      const cv = $('cvContent').style;
+      cv.setProperty('--accent', t.accent);
+      cv.setProperty('--accent2', t.accent2);
+      cv.setProperty('--side', t.side);
+      cv.setProperty('--font', famille(t.font));
+      cv.setProperty('--font-name', famille(t.fontName));
+      cv.setProperty('--zoom', t.zoom / 100);
+      $('thAccent').value = t.accent; $('thAccent2').value = t.accent2; $('thSide').value = t.side;
+      $('thFont').value = t.font; $('thFontName').value = t.fontName;
+      $('thZoom').value = t.zoom; $('thZoomVal').textContent = t.zoom + ' %';
+      $('thProfilNom').textContent = profilActif().label;
+      const img = document.querySelector('#cvContent .cv-photo');
+      $('cvContent').classList.toggle('photo-on', !!(t.photo && img && img.getAttribute('src')));
+      $('thPhoto').checked = !!t.photo;
+      setTimeout(checkOverflow, 60);
+      if (document.fonts) document.fonts.ready.then(checkOverflow);
+    }
+    function majTheme(cle, val) {
+      const p = profilActif();
+      p.theme = Object.assign(themeDe(p), { [cle]: val });
+      appliquerTheme();
+    }
+    function appliquerPreset(i) {
+      const p = profilActif(), c = PRESETS[i];
+      memoriser();
+      p.theme = Object.assign(themeDe(p), { accent: c.accent, accent2: c.accent2, side: c.side, font: c.font, fontName: c.fontName });
+      appliquerTheme();
+    }
+    function themePourTous() {
+      memoriser();
+      const t = themeDe(profilActif());
+      PROFILS.forEach(p => p.theme = Object.assign({}, t));
+      signaler('Cette apparence s\'applique maintenant à tous les profils.');
+    }
+    function themeDefaut() { memoriser(); profilActif().theme = Object.assign({}, THEME_DEFAUT); appliquerTheme(); }
+    /* ----- Photo : fichier (intégré au HTML, recadré en carré) ou lien ----- */
+    function poserPhoto(src) {
+      memoriser();
+      document.querySelectorAll('#cvContent .cv-photo').forEach(i => i.src = src);
+      majTheme('photo', true);
+    }
+    function photoFichier(input) {
+      const f = input.files[0];
+      input.value = '';
+      if (!f) return;
+      const lecteur = new FileReader();
+      lecteur.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const n = 320, s = Math.min(im.width, im.height);
+          const sx = (im.width - s) / 2, sy = (im.height - s) * 0.25;   // un peu vers le haut : on garde le visage
+          const c = document.createElement('canvas'); c.width = c.height = n;
+          c.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, n, n);
+          poserPhoto(c.toDataURL('image/jpeg', 0.85));
+        };
+        im.src = lecteur.result;
+      };
+      lecteur.readAsDataURL(f);
+    }
+    async function photoLien() {
+      const u = await boite({ texte: "Adresse (lien) de l'image :", saisie: '', ok: 'Utiliser' });
+      if (u && u.trim()) poserPhoto(u.trim());
+    }
+    function photoRetirer() {
+      memoriser();
+      document.querySelectorAll('#cvContent .cv-photo').forEach(i => i.removeAttribute('src'));
+      PROFILS.forEach(p => { if (p.theme) p.theme.photo = false; });
+      appliquerTheme();
+    }
+
+    /* ----- Barre repliable : garde l'essentiel pour travailler tranquillement ----- */
+    function replierBarre(force) {
+      const r = typeof force === 'boolean' ? force : !document.body.classList.contains('barre-repliee');
+      document.body.classList.toggle('barre-repliee', r);
+      $('btnReplier').innerHTML = '<i class="fa-solid ' + (r ? 'fa-chevron-down' : 'fa-chevron-up') + '"></i>';
+      $('btnReplier').title = r ? 'Déplier la barre (toutes les options)' : 'Replier la barre';
+      try { localStorage.setItem('cvBarreRepliee', r ? '1' : ''); } catch (e) {}
+    }
+
+    function toggleApparence() { $('apparence').classList.toggle('hidden'); }
+
+    function initApparence() {
+      $('thPresets').innerHTML = PRESETS.map((c, i) =>
+        '<button type="button" title="Thème ' + c.nom + ' : ' + c.font + ' / ' + c.fontName + '" onclick="appliquerPreset(' + i + ')" class="flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-slate-300 bg-white hover:border-slate-500">'
+        + '<span class="w-3.5 h-3.5 rounded-full" style="background:linear-gradient(135deg,' + c.side + ' 50%,' + c.accent + ' 50%)"></span>' + c.nom + '</button>').join('');
+      $('thFont').innerHTML = POLICES.map(f => '<option style="font-family:' + famille(f) + '">' + f + '</option>').join('');
+      $('thFontName').innerHTML = POLICES_NOM.map(f => '<option style="font-family:' + famille(f) + '">' + f + '</option>').join('');
+    }
+
+    /* ----- Mode édition : outils sur chaque bloc (jamais enregistrés) ----- */
+    function bouton(cls, titre, icone) {
+      return '<button type="button" class="' + cls + '" title="' + titre + '"><i class="fa-solid ' + icone + '"></i></button>';
+    }
+    function addItemTools() {
+      const cur = profilActif().id;
+      document.querySelectorAll('#cvContent [data-item]').forEach(item => {
+        if (item.querySelector(':scope > .item-tools')) return;
+        const ids = idsDe(item);
+        const vis = visibleDans(item, cur);
+        const partage = vis && (ids === null || ids.length > 1) && PROFILS.length > 1;
+        let h = '';
+        if (vis) {
+          h += bouton('t-dup', 'Dupliquer', 'fa-clone');
+          if (partage) h += bouton('t-own', 'Modifier pour ce profil seulement : crée une copie de ce bloc, les autres profils ne bougent pas', 'fa-code-branch');
+          if (PROFILS.length > 1) h += bouton('t-hide', 'Retirer de ce profil (il reste dans les autres ; à remettre avec « Ajouter un bloc existant »)', 'fa-eye-slash');
+        } else {
+          h += bouton('t-show', 'Remettre dans ce profil', 'fa-eye');
+        }
+        h += bouton('t-del', 'Supprimer de tous les profils', 'fa-xmark');
+        const tools = document.createElement('span');
+        tools.className = 'item-tools no-print';
+        tools.setAttribute('contenteditable', 'false');
+        tools.innerHTML = h;
+        const tous = () => PROFILS.map(p => p.id);
+        const sur = (cls, fn) => { const b = tools.querySelector('.' + cls); if (b) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); }); };
+        sur('t-dup', () => { memoriser(); removeItemTools(); item.after(item.cloneNode(true)); applyProfil(cur); });
+        sur('t-own', () => {
+          memoriser();
+          removeItemTools();
+          const copie = item.cloneNode(true);
+          setIds(copie, [cur]);
+          setIds(item, (ids === null ? tous() : ids).filter(x => x !== cur));
+          item.after(copie);
+          applyProfil(cur);
+          copie.classList.add('flash-propre');
+          setTimeout(() => copie.classList.remove('flash-propre'), 1800);
+          signaler('Copie créée pour le profil « ' + profilActif().label + ' » : modifiez-la ici, les autres profils gardent l\'original.');
+        });
+        sur('t-hide', () => { memoriser(); setIds(item, (ids === null ? tous() : ids).filter(x => x !== cur)); removeItemTools(); applyProfil(cur); });
+        sur('t-show', () => { memoriser(); setIds(item, (ids || []).concat(cur)); removeItemTools(); applyProfil(cur); });
+        sur('t-del', async () => {
+          if (!(await boite({ texte: 'Supprimer ce bloc de tous les profils ?\n(Ctrl+Z pour revenir en arrière)', ok: 'Supprimer', danger: true }))) return;
+          memoriser(); removeItemTools(); item.remove(); applyProfil(cur); signaler('Bloc supprimé · Ctrl+Z pour annuler');
+        });
+        item.appendChild(tools);
+      });
+    }
+    // Petit message en bas de l'écran, qui disparaît seul
+    function signaler(msg) {
+      let t = document.getElementById('cvToast');
+      if (!t) { t = document.createElement('div'); t.id = 'cvToast'; t.className = 'no-print'; document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4500);
+    }
+    /* ----- Réserve : les blocs qui existent ailleurs mais pas dans ce profil ----- */
+    function visibleIci(el, cur) {
+      for (let a = el; a && a.id !== 'cvContent'; a = a.parentElement)
+        if (a.hasAttribute && a.hasAttribute('data-show') && !visibleDans(a, cur)) return false;
+      return true;
+    }
+    function blocsEnReserve() {
+      const cur = profilActif().id;
+      return [...document.querySelectorAll('#cvContent [data-item]')].filter(el => {
+        if (visibleDans(el, cur)) return false;
+        const parent = el.parentElement.closest('[data-item]');
+        return !parent || visibleIci(parent, cur);
+      });
+    }
+    function rubriqueDe(el) {
+      for (let a = el.parentElement; a && a.id !== 'cvContent'; a = a.parentElement) {
+        const h = a.querySelector(':scope > h3');
+        if (h) return h.innerText.trim().replace(/\s+/g, ' ');
+      }
+      return 'Autres';
+    }
+    function majReserve() {
+      const n = PROFILS.length > 1 ? blocsEnReserve().length : 0;
+      $('aideReserve').style.display = PROFILS.length > 1 ? '' : 'none';
+      $('nbReserve').textContent = '(' + n + ')';
+    }
+    function ouvrirReserve() {
+      let f = $('fenReserve');
+      if (!f) {
+        f = document.createElement('div'); f.id = 'fenReserve';
+        f.className = 'no-print fixed inset-0 z-[60] bg-slate-900/50 flex items-start justify-center overflow-y-auto py-8';
+        f.addEventListener('click', e => { if (e.target === f) f.remove(); });
+        document.body.appendChild(f);
+      }
+      const cur = profilActif(), blocs = blocsEnReserve();
+      const nom = id => (PROFILS.find(p => p.id === id) || {}).label;
+      const groupes = {};
+      blocs.forEach((el, i) => (groupes[rubriqueDe(el)] = groupes[rubriqueDe(el)] || []).push(i));
+      let h = '<div class="bg-white rounded-xl shadow-2xl w-[760px] max-w-[95vw] p-6 text-sm text-slate-700">'
+        + '<div class="flex items-center justify-between mb-1"><h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-layer-group text-blue-600"></i> Ajouter un bloc existant</h2>'
+        + '<button type="button" onclick="$(\'fenReserve\').remove()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button></div>'
+        + '<p class="text-[12.5px] text-slate-500 mb-4">Ces blocs ne sont pas dans le profil <b>« ' + esc(cur.label) + ' »</b>. '
+        + '<b>Ajouter</b> : le bloc reprend sa place, et reste commun avec les profils indiqués (une correction vaudra pour tous). '
+        + '<b>Copie à modifier</b> : ce profil reçoit sa propre version, les autres ne bougent pas.</p>';
+      if (!blocs.length) h += '<p class="text-slate-500 italic">Aucun bloc en réserve : tous vos blocs sont déjà dans ce profil.</p>';
+      Object.keys(groupes).forEach(g => {
+        h += '<p class="font-bold text-slate-800 uppercase text-[11.5px] tracking-wide mt-3 mb-1 border-b border-slate-200 pb-1">' + esc(g) + '</p>';
+        groupes[g].forEach(i => {
+          const el = blocs[i], ids = idsDe(el) || [];
+          const txt = el.innerText.trim().replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ');
+          const ou = ids.map(nom).filter(Boolean);
+          h += '<div class="flex items-center gap-3 py-1.5 border-b border-slate-100">'
+            + '<div class="flex-1 min-w-0"><div class="text-[12.5px] text-slate-700 truncate" title="' + esc(txt) + '">' + esc(txt.slice(0, 160) || '(vide)') + '</div>'
+            + '<div class="text-[11px] text-slate-400">' + (ou.length ? 'dans : ' + esc(ou.join(', ')) : 'retiré de tous les profils') + '</div></div>'
+            + '<button type="button" onclick="prendreBloc(' + i + ',false)" class="shrink-0 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[12px] font-semibold"><i class="fa-solid fa-plus"></i> Ajouter</button>'
+            + '<button type="button" onclick="prendreBloc(' + i + ',true)" class="shrink-0 px-2.5 py-1 rounded-md border border-slate-300 hover:bg-slate-50 text-[12px]" title="Ce profil reçoit sa propre copie, à modifier sans toucher aux autres"><i class="fa-solid fa-code-branch"></i> Copie à modifier</button>'
+            + '</div>';
+        });
+      });
+      f.innerHTML = h + '</div>';
+      f._blocs = blocs;
+    }
+    function prendreBloc(i, copie) {
+      const f = $('fenReserve'), el = f && f._blocs[i];
+      if (!el) return;
+      const cur = profilActif().id;
+      memoriser();
+      removeItemTools();
+      // un conteneur masqué dans ce profil empêcherait le bloc de s'afficher
+      for (let a = el.parentElement; a && a.id !== 'cvContent'; a = a.parentElement)
+        if (a.hasAttribute('data-show') && !visibleDans(a, cur)) setIds(a, idsDe(a).concat(cur));
+      let cible = el;
+      if (copie) { cible = el.cloneNode(true); setIds(cible, [cur]); el.after(cible); }
+      else setIds(el, (idsDe(el) || []).concat(cur));
+      applyProfil(cur);
+      cible.classList.add('flash-propre');
+      setTimeout(() => cible.classList.remove('flash-propre'), 1800);
+      signaler(copie ? 'Copie ajoutée : modifiez-la, les autres profils gardent l\'original.' : 'Bloc ajouté, commun avec les autres profils qui l\'ont.');
+      ouvrirReserve();
+    }
+    function removeItemTools(root) {
+      (root || document).querySelectorAll('.item-tools').forEach(t => t.remove());
+    }
+
+    // Alerte si le contenu dépasse la page A4
+    function checkOverflow() {
+      const cols = [$('rightCol'), document.querySelector('#cvContent > div:first-child')];
+      const over = cols.some(c => c && c.scrollHeight > c.clientHeight + 2);
+      $('overflowWarning').classList.toggle('show', over);
+    }
+
+    function toggleEditMode() {
+      const btn = $('toggleEdit');
+      const editables = $('cvContent').querySelectorAll('[contenteditable]:not(.item-tools)');
+      isEditMode = !isEditMode;
+      editables.forEach(el => el.setAttribute('contenteditable', isEditMode ? 'true' : 'false'));
+      document.body.classList.toggle('edit-active', isEditMode);
+      btn.classList.toggle('bg-slate-800', !isEditMode); btn.classList.toggle('hover:bg-slate-700', !isEditMode);
+      btn.classList.toggle('bg-emerald-600', isEditMode); btn.classList.toggle('hover:bg-emerald-500', isEditMode);
+      $('editText').innerText = isEditMode ? 'Terminer' : 'Modifier';
+      $('editIcon').className = isEditMode ? 'fa-solid fa-check' : 'fa-solid fa-pen';
+      $('editHelp').style.display = isEditMode ? 'block' : 'none';
+      if (!isEditMode) { $('voirMasques').checked = false; removeItemTools(); $('fenReserve')?.remove(); }
+      applyProfil(document.body.dataset.profilActif);
+    }
+
+    function imprimer() {
+      if (isEditMode) toggleEditMode();
+      window.print();
+    }
+
+    function saveHTMLChanges() {
+      if (isEditMode) toggleEditMode();
+      removeItemTools();
+      $('apparence').classList.add('hidden');
+      document.querySelectorAll('#cvContent [contenteditable]').forEach(el => el.setAttribute('contenteditable', 'false'));
+      $('overflowWarning').classList.remove('show');
+      document.getElementById('cvToast')?.remove();
+      document.getElementById('fenReserve')?.remove();
+      document.getElementById('boite')?.remove();
+      $('menuSauve').classList.add('hidden');
+      document.querySelectorAll('.flash-propre').forEach(el => el.classList.remove('flash-propre'));
+      $('cvProfils').textContent = '\n' + JSON.stringify(PROFILS, null, 2).replace(/</g, '\\u003c') + '\n  ';
+
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'mon_CV.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      checkOverflow();
+    }
+
+    // Raccourci Ctrl+S pour enregistrer
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveHTMLChanges(); }
+    });
+    document.addEventListener('input', () => { if (isEditMode) checkOverflow(); });
+    window.addEventListener('beforeprint', () => { if (isEditMode) toggleEditMode(); });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('#cvContent [contenteditable]').forEach(el => el.setAttribute('contenteditable', 'false'));
+      removeItemTools();
+      initApparence();
+      let repliee = false;
+      try { repliee = localStorage.getItem('cvBarreRepliee') === '1'; } catch (e) {}
+      replierBarre(repliee);
+      remplirSelect();
+      const demande = new URLSearchParams(location.search).get('profil');
+      applyProfil(demande || document.body.dataset.profilActif || PROFILS[0].id);
+    });
+    window.addEventListener('load', checkOverflow);
+  </script>
+
+</body></html>
