@@ -110,6 +110,7 @@
       border: 3px solid rgba(255,255,255,.85); margin: 0 auto 6px; box-shadow: 0 2px 6px rgba(0,0,0,.25);
     }
     #cvContent.photo-on .cv-photo { display: block; }
+    #cvContent.langues-liste .cv-langues { flex-direction: column; align-items: flex-start; }
     #cvContent.photo-on .cv-nom { padding-top: 0; }
 
     /* Champ vide : visible et cliquable en mode Modifier seulement */
@@ -141,6 +142,8 @@
       display: none; gap: 3px;
     }
     .edit-active [data-item]:hover > .item-tools { display: flex; }
+    .edit-active .ico-choix { cursor: pointer; border-radius: 3px; outline: 1px dashed rgba(148,163,184,.7); outline-offset: 2px; }
+    .edit-active .ico-choix:hover { outline-color: #fff; }
     .item-tools button {
       width: 18px; height: 18px; border-radius: 9999px; font-size: 9px;
       display: flex; align-items: center; justify-content: center;
@@ -223,6 +226,7 @@
       <label class="flex items-center gap-1.5">Police <select id="thFont" onchange="majTheme('font', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"></select></label>
       <label class="flex items-center gap-1.5">Nom <select id="thFontName" onchange="majTheme('fontName', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"></select></label>
       <label class="flex items-center gap-1.5">Taille <input type="range" id="thZoom" min="80" max="115" step="1" oninput="majTheme('zoom', +this.value)"><span id="thZoomVal" class="w-9 text-right"></span></label>
+      <label class="flex items-center gap-1.5">Langues <select id="thLangues" onchange="memoriser(); majTheme('langues', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"><option value="ligne">côte à côte</option><option value="liste">une par ligne</option></select></label>
       <span class="flex items-center gap-1.5">Photo
         <label class="tb-mini cursor-pointer" title="Choisir une photo sur l'ordinateur : elle est intégrée au fichier"><i class="fa-solid fa-upload"></i> Fichier<input type="file" accept="image/*" class="hidden" onchange="photoFichier(this)"></label>
         <button type="button" class="tb-mini" onclick="photoLien()" title="Utiliser l'adresse d'une image en ligne"><i class="fa-solid fa-link"></i> Lien</button>
@@ -238,7 +242,7 @@
       <i class="fa-solid fa-clone"></i> dupliquer ·
       <i class="fa-solid fa-code-branch text-blue-600"></i> le modifier pour ce profil seulement (une copie est créée) ·
       <i class="fa-solid fa-eye-slash"></i> le retirer de ce profil (il reste dans les autres) ·
-      <i class="fa-solid fa-xmark text-red-600"></i> le supprimer partout.<br>
+      <i class="fa-solid fa-xmark text-red-600"></i> le supprimer partout. Dans Divers et Centres d'intérêt, <b>cliquez sur une icône</b> pour la changer.<br>
       <span id="aideReserve">Pour remettre un bloc retiré, ou reprendre un bloc d'un autre profil :
       <button type="button" onclick="ouvrirReserve()" class="mx-1 px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-semibold"><i class="fa-solid fa-plus"></i> Ajouter un bloc existant <span id="nbReserve"></span></button>
       ou <label class="inline-flex items-center gap-1 font-semibold text-slate-600"><input type="checkbox" id="voirMasques" onchange="applyProfil(document.body.dataset.profilActif)"> les voir en grisé à leur place</label>, puis cliquer sur leur <i class="fa-solid fa-eye"></i>.</span>
@@ -363,14 +367,14 @@
             <h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2.5 flex items-center gap-2">
               <span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> LANGUES
             </h3>
-            <div class="flex gap-4 items-center pl-2">
-              <div class="flex items-center gap-2">
+            <div class="cv-langues flex flex-wrap gap-x-4 gap-y-1.5 items-center pl-2">
+              <div data-item class="flex items-center gap-2">
                 <img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" class="w-5 h-5 rounded-full object-cover border border-slate-700" alt="France">
-                <span contenteditable="false" class="text-[11.5px] text-slate-300 font-medium">Français</span>
+                <span contenteditable="false" data-f="langue" class="text-[11.5px] text-slate-300 font-medium">Français</span>
               </div>
-              <div class="flex items-center gap-2">
+              <div data-item class="flex items-center gap-2">
                 <img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" class="w-5 h-5 rounded-full object-cover border border-slate-700" alt="Royaume-Uni">
-                <span contenteditable="false" class="text-[11.5px] text-slate-300 font-medium">Anglais (technique)</span>
+                <span contenteditable="false" data-f="langue" class="text-[11.5px] text-slate-300 font-medium">Anglais (technique)</span>
               </div>
             </div>
           </div>
@@ -426,7 +430,7 @@
 
             <!-- INSECO -->
             <div data-item class="text-[10px] bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-100">
-              <div class="absolute -left-[23px] top-[13px] w-2 h-2 rounded-full cv-bg-accent"></div>
+              <div class="absolute -left-[22px] top-[13px] w-2 h-2 rounded-full cv-bg-accent"></div>
               <div class="flex items-baseline justify-between gap-2">
                 <span contenteditable="false" class="font-bold text-slate-800">RÉFÉRENT FACTURE ÉLECTRONIQUE</span>
                 <span contenteditable="false" class="cv-text-accent font-black text-[8.5px] whitespace-nowrap">Depuis mars 2026</span>
@@ -611,7 +615,7 @@
     </div>
 
     <!-- PROFIL « MODÈLE VIDE » : conseils à remplacer -->
-    <div data-show="vide" class="col-g cv-bg-side text-slate-200 w-full md:w-[40%] flex flex-col justify-between"><div class="cv-zoom"><div style="min-height: 225px !important;" class="cv-bg-accent text-white p-5 pt-7 pb-10 slanted-divider text-center relative"><img class="cv-photo" alt="Photo"><h2 contenteditable="false" data-f="nom" class="cv-nom text-[2.3rem] font-name-oswald font-bold italic leading-tight tracking-wide drop-shadow-sm">Prénom NOM</h2><p contenteditable="false" data-f="titre" style="font-size: 13.5px !important; white-space: pre-line;" class="font-bold tracking-[0.18em] uppercase text-white/90 mt-3 leading-relaxed">Poste recherché</p><p contenteditable="false" data-f="sousTitre" class="text-[11px] text-white/80 mt-1.5 tracking-wide">Spécialité · ce qui vous distingue</p></div><div class="px-5 py-2 space-y-4"><div class="avoid-break" style="margin-top: 26px"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Profil</h3><p contenteditable="false" data-f="accroche" class="text-[11px] leading-snug text-slate-200">3 ou 4 lignes qui donnent envie de lire la suite : qui vous êtes, ce que vous savez faire, ce que vous cherchez. Exemple : « Étudiante en BTS commerce, à l'aise avec la clientèle, je cherche une alternance en vente dès septembre. »</p></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Contact</h3><ul class="space-y-1.5 text-[11.5px]"><li class="flex items-center gap-2.5"><span class="text-slate-300 w-3.5 text-center"><i class="fa-solid fa-location-dot"></i></span><span contenteditable="false" data-f="ville" class="text-slate-200 break-all">Ville (département)</span></li><li class="flex items-center gap-2.5"><span class="text-slate-300 w-3.5 text-center"><i class="fa-solid fa-envelope"></i></span><span contenteditable="false" data-f="email" class="text-slate-200 break-all">prenom.nom@email.fr</span></li><li class="flex items-center gap-2.5"><span class="text-slate-300 w-3.5 text-center"><i class="fa-solid fa-phone"></i></span><span contenteditable="false" data-f="telephone" class="text-slate-200 break-all">06 00 00 00 00</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Outils & logiciels</h3><ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1"><li data-item class="flex items-center gap-2"><i class="fa-solid fa-check cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="outil">Logiciels maîtrisés (Word, Excel, Canva…)</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-check cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="outil">Outils du métier (caisse, logiciel de gestion…)</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-check cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="outil">Gardez ce qui sert pour le poste</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Langues</h3><ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1"><li data-item class="flex items-center gap-2"><img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" alt="" class="w-[18px] h-[18px] rounded-full object-cover border border-slate-700 shrink-0"><span contenteditable="false" data-f="langue">Français : langue maternelle</span></li><li data-item class="flex items-center gap-2"><img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" alt="" class="w-[18px] h-[18px] rounded-full object-cover border border-slate-700 shrink-0"><span contenteditable="false" data-f="langue">Anglais : niveau (A2, B1, B2, C1…)</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Divers</h3><ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1"><li data-item class="flex items-center gap-2"><i class="fa-solid fa-car cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="divers">Permis B</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-hand-holding-heart cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="divers">Bénévolat, BAFA, PSC1…</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Centres d'intérêt</h3><ul class="grid grid-cols-2 gap-y-1.5 text-[11px] text-slate-200"><li data-item class="flex items-center gap-2"><i class="fa-solid fa-person-running cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Sport (lequel ?)</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-music cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Musique</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-book cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Lecture</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-plane cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Voyages</span></li></ul></div></div></div><div class="cv-zoom p-4 pt-1 border-t cv-border-side text-center md:text-left avoid-break"><p contenteditable="false" class="text-[8px] text-slate-400">CV Prénom NOM — <span data-annee>2026</span></p></div></div><div data-show="vide" class="col-d w-full md:w-[60%] p-5 md:p-6 flex flex-col bg-white overflow-hidden"><div class="cv-zoom space-y-3.5"><div class="avoid-break"><h3 contenteditable="false" class="text-xs font-black cv-text-accent uppercase tracking-wider pb-1 mb-2 border-b-2 border-slate-100 flex items-center gap-2"><span class="w-5 h-5 rounded-full cv-bg-accent text-white flex items-center justify-center text-[9px]"><i class="fa-solid fa-briefcase"></i></span> Expériences professionnelles</h3><div class="relative border-l-2 border-slate-200 pl-4 ml-2.5 space-y-2.5"><div data-item data-bloc="exp" class="text-[10px] bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-100"><div class="absolute -left-[23px] top-[13px] cv-bg-accent w-2 h-2 rounded-full"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">Intitulé du poste</span><div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="cv-text-accent font-black text-[8.5px] whitespace-nowrap">Depuis 2025</span></div></div><p contenteditable="false" data-f="entreprise" class="text-slate-600 font-medium mb-1">Entreprise, Ville — activité en quelques mots</p><ul class="list-disc pl-4 space-y-0.5 text-slate-600 leading-snug"><li data-item contenteditable="false" data-f="mission">Commencez par un verbe d'action : accueillir, conseiller, gérer, organiser…</li><li data-item contenteditable="false" data-f="mission">Soyez concret et chiffrez si possible : « Accueil de 80 clients par jour ».</li><li data-item contenteditable="false" data-f="mission">Mettez en premier ce qui intéresse le recruteur du poste visé.</li><li data-item contenteditable="false" data-f="mission">Premier emploi : stages, jobs d'été, babysitting et projets d'études comptent aussi.</li></ul></div><div data-item data-bloc="exp" class="text-[10px]"><div class="absolute -left-[21px] top-1 bg-slate-300 w-2 h-2 rounded-full"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">Expérience précédente</span><div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2023-2024</span><span contenteditable="false" data-f="duree" class="text-slate-500 italic text-[8.5px] whitespace-nowrap">1 an</span></div></div><p contenteditable="false" data-f="entreprise" class="text-slate-500 text-[8.5px] mb-0.5">Entreprise, Ville</p><ul class="list-disc pl-4 space-y-0.5 text-slate-600 leading-snug"><li data-item contenteditable="false" data-f="mission">Deux ou trois missions suffisent pour une expérience plus ancienne.</li></ul></div><div data-item data-bloc="exp" class="text-[10px]"><div class="absolute -left-[21px] top-1 bg-slate-300 w-2 h-2 rounded-full"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">Stage ou job d'été</span><div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2022</span><span contenteditable="false" data-f="duree" class="text-slate-500 italic text-[8.5px] whitespace-nowrap">2 mois</span></div></div><p contenteditable="false" data-f="entreprise" class="text-slate-500 text-[8.5px] mb-0.5">Entreprise, Ville — une ligne suffit</p></div></div></div><div class="avoid-break"><h3 contenteditable="false" class="text-xs font-black cv-text-accent uppercase tracking-wider pb-1 mb-2 border-b-2 border-slate-100 flex items-center gap-2"><span class="w-5 h-5 rounded-full cv-bg-accent text-white flex items-center justify-center text-[9px]"><i class="fa-solid fa-graduation-cap"></i></span> Formation</h3><div class="relative border-l-2 border-slate-200 pl-4 ml-2.5 space-y-1.5"><div data-item data-bloc="formation" class="text-[10px]"><div class="absolute -left-[21px] top-1 w-2 h-2 rounded-full cv-bg-accent"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="diplome" class="font-extrabold text-slate-800 uppercase text-[9.5px]">Diplôme le plus récent (ou en cours)</span><span contenteditable="false" data-f="annee" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2025</span></div><p contenteditable="false" data-f="etablissement" class="text-slate-500 text-[9px]">Établissement, Ville — spécialité, mention, alternance…</p></div><div data-item data-bloc="formation" class="text-[10px]"><div class="absolute -left-[21px] top-1 w-2 h-2 rounded-full cv-bg-accent"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="diplome" class="font-extrabold text-slate-800 uppercase text-[9.5px]">Diplôme précédent</span><span contenteditable="false" data-f="annee" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2023</span></div><p contenteditable="false" data-f="etablissement" class="text-slate-500 text-[9px]">Établissement, Ville</p></div><div data-item data-bloc="formation" class="text-[10px]"><div class="absolute -left-[21px] top-1 w-2 h-2 rounded-full bg-slate-300"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="diplome" class="font-extrabold text-slate-800 uppercase text-[9.5px]">Baccalauréat (série ou spécialités)</span><span contenteditable="false" data-f="annee" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2021</span></div><p contenteditable="false" data-f="etablissement" class="text-slate-500 text-[9px]">Lycée, Ville — inutile de citer le brevet si vous avez le bac</p></div></div></div><div class="avoid-break"><h3 contenteditable="false" class="text-xs font-black cv-text-accent uppercase tracking-wider pb-1 mb-2 border-b-2 border-slate-100 flex items-center gap-2"><span class="w-5 h-5 rounded-full cv-bg-accent text-white flex items-center justify-center text-[9px]"><i class="fa-solid fa-cogs"></i></span> Compétences clés</h3><div class="pl-2"><div data-item data-bloc="competence"><p contenteditable="false" data-f="titre" class="text-[10px] font-bold cv-text-accent uppercase tracking-wide mb-1">Savoir-faire</p><ul class="grid grid-cols-2 gap-x-6 gap-y-0.5 list-disc pl-4 text-[10px] text-slate-600 leading-snug mb-2"><li data-item contenteditable="false" data-f="item">Ce que vous savez faire, utile pour le poste</li><li data-item contenteditable="false" data-f="item">Les mots-clés de l'offre</li><li data-item contenteditable="false" data-f="item">Du concret : « Encaissement, gestion de caisse »</li><li data-item contenteditable="false" data-f="item">Pas de liste générique</li></ul></div><div data-item data-bloc="competence"><p contenteditable="false" data-f="titre" class="text-[10px] font-bold cv-text-accent uppercase tracking-wide mb-1">Qualités</p><ul class="grid grid-cols-2 gap-x-6 gap-y-0.5 list-disc pl-4 text-[10px] text-slate-600 leading-snug mb-2"><li data-item contenteditable="false" data-f="item">3 ou 4 qualités, prouvées par vos expériences</li><li data-item contenteditable="false" data-f="item">Ponctualité</li><li data-item contenteditable="false" data-f="item">Travail en équipe</li><li data-item contenteditable="false" data-f="item">Sens du service</li></ul></div></div></div></div></div>
+    <div data-show="vide" class="col-g cv-bg-side text-slate-200 w-full md:w-[40%] flex flex-col justify-between"><div class="cv-zoom"><div style="min-height: 225px !important;" class="cv-bg-accent text-white p-5 pt-7 pb-10 slanted-divider text-center relative"><img class="cv-photo" alt="Photo"><h2 contenteditable="false" data-f="nom" class="cv-nom text-[2.3rem] font-name-oswald font-bold italic leading-tight tracking-wide drop-shadow-sm">Prénom NOM</h2><p contenteditable="false" data-f="titre" style="font-size: 13.5px !important; white-space: pre-line;" class="font-bold tracking-[0.18em] uppercase text-white/90 mt-3 leading-relaxed">Poste recherché</p><p contenteditable="false" data-f="sousTitre" class="text-[11px] text-white/80 mt-1.5 tracking-wide">Spécialité · ce qui vous distingue</p></div><div class="px-5 py-2 space-y-4"><div class="avoid-break" style="margin-top: 26px"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Profil</h3><p contenteditable="false" data-f="accroche" class="text-[11px] leading-snug text-slate-200">3 ou 4 lignes qui donnent envie de lire la suite : qui vous êtes, ce que vous savez faire, ce que vous cherchez. Exemple : « Étudiante en BTS commerce, à l'aise avec la clientèle, je cherche une alternance en vente dès septembre. »</p></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Contact</h3><ul class="space-y-1.5 text-[11.5px]"><li class="flex items-center gap-2.5"><span class="text-slate-300 w-3.5 text-center"><i class="fa-solid fa-location-dot"></i></span><span contenteditable="false" data-f="ville" class="text-slate-200 break-all">Ville (département)</span></li><li class="flex items-center gap-2.5"><span class="text-slate-300 w-3.5 text-center"><i class="fa-solid fa-envelope"></i></span><span contenteditable="false" data-f="email" class="text-slate-200 break-all">prenom.nom@email.fr</span></li><li class="flex items-center gap-2.5"><span class="text-slate-300 w-3.5 text-center"><i class="fa-solid fa-phone"></i></span><span contenteditable="false" data-f="telephone" class="text-slate-200 break-all">06 00 00 00 00</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Outils & logiciels</h3><ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1"><li data-item class="flex items-center gap-2"><i class="fa-solid fa-check cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="outil">Logiciels maîtrisés (Word, Excel, Canva…)</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-check cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="outil">Outils du métier (caisse, logiciel de gestion…)</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-check cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="outil">Gardez ce qui sert pour le poste</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Langues</h3><ul class="cv-langues flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] text-slate-200 pl-1"><li data-item class="flex items-center gap-2"><img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" alt="" class="w-[18px] h-[18px] rounded-full object-cover border border-slate-700 shrink-0"><span contenteditable="false" data-f="langue">Français : langue maternelle</span></li><li data-item class="flex items-center gap-2"><img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" alt="" class="w-[18px] h-[18px] rounded-full object-cover border border-slate-700 shrink-0"><span contenteditable="false" data-f="langue">Anglais : niveau (A2, B1, B2, C1…)</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Divers</h3><ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1"><li data-item class="flex items-center gap-2"><i class="fa-solid fa-car cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="divers">Permis B</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-hand-holding-heart cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="divers">Bénévolat, BAFA, PSC1…</span></li></ul></div><div class="avoid-break"><h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> Centres d'intérêt</h3><ul class="grid grid-cols-2 gap-y-1.5 text-[11px] text-slate-200"><li data-item class="flex items-center gap-2"><i class="fa-solid fa-person-running cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Sport (lequel ?)</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-music cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Musique</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-book cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Lecture</span></li><li data-item class="flex items-center gap-2"><i class="fa-solid fa-plane cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="interet">Voyages</span></li></ul></div></div></div><div class="cv-zoom p-4 pt-1 border-t cv-border-side text-center md:text-left avoid-break"><p contenteditable="false" class="text-[8px] text-slate-400">CV Prénom NOM — <span data-annee>2026</span></p></div></div><div data-show="vide" class="col-d w-full md:w-[60%] p-5 md:p-6 flex flex-col bg-white overflow-hidden"><div class="cv-zoom space-y-3.5"><div class="avoid-break"><h3 contenteditable="false" class="text-xs font-black cv-text-accent uppercase tracking-wider pb-1 mb-2 border-b-2 border-slate-100 flex items-center gap-2"><span class="w-5 h-5 rounded-full cv-bg-accent text-white flex items-center justify-center text-[9px]"><i class="fa-solid fa-briefcase"></i></span> Expériences professionnelles</h3><div class="relative border-l-2 border-slate-200 pl-4 ml-2.5 space-y-2.5"><div data-item data-bloc="exp" class="text-[10px] bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-100"><div class="absolute -left-[22px] top-[13px] cv-bg-accent w-2 h-2 rounded-full"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">Intitulé du poste</span><div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="cv-text-accent font-black text-[8.5px] whitespace-nowrap">Depuis 2025</span></div></div><p contenteditable="false" data-f="entreprise" class="text-slate-600 font-medium mb-1">Entreprise, Ville — activité en quelques mots</p><ul class="list-disc pl-4 space-y-0.5 text-slate-600 leading-snug"><li data-item contenteditable="false" data-f="mission">Commencez par un verbe d'action : accueillir, conseiller, gérer, organiser…</li><li data-item contenteditable="false" data-f="mission">Soyez concret et chiffrez si possible : « Accueil de 80 clients par jour ».</li><li data-item contenteditable="false" data-f="mission">Mettez en premier ce qui intéresse le recruteur du poste visé.</li><li data-item contenteditable="false" data-f="mission">Premier emploi : stages, jobs d'été, babysitting et projets d'études comptent aussi.</li></ul></div><div data-item data-bloc="exp" class="text-[10px]"><div class="absolute -left-[21px] top-1 bg-slate-300 w-2 h-2 rounded-full"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">Expérience précédente</span><div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2023-2024</span><span contenteditable="false" data-f="duree" class="text-slate-500 italic text-[8.5px] whitespace-nowrap">1 an</span></div></div><p contenteditable="false" data-f="entreprise" class="text-slate-500 text-[8.5px] mb-0.5">Entreprise, Ville</p><ul class="list-disc pl-4 space-y-0.5 text-slate-600 leading-snug"><li data-item contenteditable="false" data-f="mission">Deux ou trois missions suffisent pour une expérience plus ancienne.</li></ul></div><div data-item data-bloc="exp" class="text-[10px]"><div class="absolute -left-[21px] top-1 bg-slate-300 w-2 h-2 rounded-full"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">Stage ou job d'été</span><div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2022</span><span contenteditable="false" data-f="duree" class="text-slate-500 italic text-[8.5px] whitespace-nowrap">2 mois</span></div></div><p contenteditable="false" data-f="entreprise" class="text-slate-500 text-[8.5px] mb-0.5">Entreprise, Ville — une ligne suffit</p></div></div></div><div class="avoid-break"><h3 contenteditable="false" class="text-xs font-black cv-text-accent uppercase tracking-wider pb-1 mb-2 border-b-2 border-slate-100 flex items-center gap-2"><span class="w-5 h-5 rounded-full cv-bg-accent text-white flex items-center justify-center text-[9px]"><i class="fa-solid fa-graduation-cap"></i></span> Formation</h3><div class="relative border-l-2 border-slate-200 pl-4 ml-2.5 space-y-1.5"><div data-item data-bloc="formation" class="text-[10px]"><div class="absolute -left-[21px] top-1 w-2 h-2 rounded-full cv-bg-accent"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="diplome" class="font-extrabold text-slate-800 uppercase text-[9.5px]">Diplôme le plus récent (ou en cours)</span><span contenteditable="false" data-f="annee" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2025</span></div><p contenteditable="false" data-f="etablissement" class="text-slate-500 text-[9px]">Établissement, Ville — spécialité, mention, alternance…</p></div><div data-item data-bloc="formation" class="text-[10px]"><div class="absolute -left-[21px] top-1 w-2 h-2 rounded-full cv-bg-accent"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="diplome" class="font-extrabold text-slate-800 uppercase text-[9.5px]">Diplôme précédent</span><span contenteditable="false" data-f="annee" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2023</span></div><p contenteditable="false" data-f="etablissement" class="text-slate-500 text-[9px]">Établissement, Ville</p></div><div data-item data-bloc="formation" class="text-[10px]"><div class="absolute -left-[21px] top-1 w-2 h-2 rounded-full bg-slate-300"></div><div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="diplome" class="font-extrabold text-slate-800 uppercase text-[9.5px]">Baccalauréat (série ou spécialités)</span><span contenteditable="false" data-f="annee" class="text-slate-400 text-[9px] font-bold whitespace-nowrap">2021</span></div><p contenteditable="false" data-f="etablissement" class="text-slate-500 text-[9px]">Lycée, Ville — inutile de citer le brevet si vous avez le bac</p></div></div></div><div class="avoid-break"><h3 contenteditable="false" class="text-xs font-black cv-text-accent uppercase tracking-wider pb-1 mb-2 border-b-2 border-slate-100 flex items-center gap-2"><span class="w-5 h-5 rounded-full cv-bg-accent text-white flex items-center justify-center text-[9px]"><i class="fa-solid fa-cogs"></i></span> Compétences clés</h3><div class="pl-2"><div data-item data-bloc="competence"><p contenteditable="false" data-f="titre" class="text-[10px] font-bold cv-text-accent uppercase tracking-wide mb-1">Savoir-faire</p><ul class="grid grid-cols-2 gap-x-6 gap-y-0.5 list-disc pl-4 text-[10px] text-slate-600 leading-snug mb-2"><li data-item contenteditable="false" data-f="item">Ce que vous savez faire, utile pour le poste</li><li data-item contenteditable="false" data-f="item">Les mots-clés de l'offre</li><li data-item contenteditable="false" data-f="item">Du concret : « Encaissement, gestion de caisse »</li><li data-item contenteditable="false" data-f="item">Pas de liste générique</li></ul></div><div data-item data-bloc="competence"><p contenteditable="false" data-f="titre" class="text-[10px] font-bold cv-text-accent uppercase tracking-wide mb-1">Qualités</p><ul class="grid grid-cols-2 gap-x-6 gap-y-0.5 list-disc pl-4 text-[10px] text-slate-600 leading-snug mb-2"><li data-item contenteditable="false" data-f="item">3 ou 4 qualités, prouvées par vos expériences</li><li data-item contenteditable="false" data-f="item">Ponctualité</li><li data-item contenteditable="false" data-f="item">Travail en équipe</li><li data-item contenteditable="false" data-f="item">Sens du service</li></ul></div></div></div></div></div>
   </main>
 
   <!-- ===== Fenêtre Assistant IA ===== -->
@@ -718,16 +722,201 @@
     const ec = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const liste = v => Array.isArray(v) ? v.filter(x => x != null && String(x).trim() !== '') : [];
 
-    function iconePour(t) {
-      const s = String(t).toLowerCase();
-      const table = [[/permis|voiture|véhicule/, 'fa-car'], [/sport|foot|hand|basket|course|running|danse|natation|vélo|rugby|tennis|fitness|muscu/, 'fa-person-running'],
-        [/musique|chant|guitare|piano|concert/, 'fa-music'], [/lecture|livre|écriture|roman/, 'fa-book'], [/voyage/, 'fa-plane'],
-        [/cuisine|pâtisserie|gastronomie/, 'fa-utensils'], [/jeu|gaming/, 'fa-gamepad'], [/photo/, 'fa-camera'],
-        [/cinéma|film|série/, 'fa-film'], [/dessin|peinture|art|création/, 'fa-palette'], [/bénévol|association|bafa|psc|secouris/, 'fa-hand-holding-heart'],
-        [/nature|randonnée|jardin|animaux|équitation|cheval/, 'fa-leaf'], [/informatique|tech|code|\bia\b/, 'fa-laptop-code']];
-      for (const [re, ic] of table) if (re.test(s)) return ic;
-      return 'fa-star';
+    // Icônes des rubriques « Divers » et « Centres d'intérêt » : [icône, libellé, mots-clés]
+    // Mots-clés sans accents ; « = » à la fin = mot exact (sinon : début de mot). L'ordre compte : le plus précis d'abord.
+    const ICONES = [
+      // Divers : permis, mobilité, statut
+      ['fa-motorcycle', 'Moto', 'permis a=, permis moto, moto=, motos=, motard, scooter, motocross'],
+      ['fa-truck', 'Poids lourd, CACES', 'poids lourd, permis c=, permis ce=, permis d=, caces, chariot, fimo, transport routier'],
+      ['fa-tractor', 'Agricole', 'tracteur, agricole, agriculture, ferme='],
+      ['fa-anchor', 'Permis bateau', 'permis bateau, permis cotier, permis fluvial, navigation'],
+      ['fa-car', 'Permis, véhicule', 'permis, voiture, vehicule, vehicul, automobile, conduite'],
+      ['fa-route', 'Mobilité', 'mobilite, mobile=, deplacement, deplacements, geographique, demenagement'],
+      ['fa-house-laptop', 'Télétravail', 'teletravail, remote, distanciel'],
+      ['fa-clock', 'Disponibilité', 'disponible, disponibilite, immediatement, preavis, temps partiel, temps plein'],
+      ['fa-wheelchair', 'RQTH', 'rqth, handicap, travailleur handicape'],
+      ['fa-shield-halved', 'Armée, réserve', 'militaire, armee, reserviste, reserve operationnelle, gendarmerie, service militaire'],
+      ['fa-kit-medical', 'Secourisme', 'psc1, psc=, sst=, secourisme, secouriste, premiers secours, gestes qui sauvent, afgsu'],
+      ['fa-fire-extinguisher', 'Pompier', 'pompier, pompiers, sapeur, incendie, ssiap'],
+      ['fa-children', 'Enfants, animation', 'bafa, bafd, animateur, animatrice, animation, colonie, centre de loisirs, enfant, enfants, famille, parent, papa, maman, bebe, baby-sitting, babysitting, garde d enfants'],
+      ['fa-handshake', 'Service civique', 'service civique, volontariat, volontaire, mentorat, parrainage, tutorat'],
+      ['fa-hand-holding-heart', 'Bénévolat', 'benevol, association, associatif, humanitaire, solidarite, solidaire, entraide, caritatif, restos du coeur, croix-rouge, aide aux devoirs, maraude'],
+      ['fa-check-to-slot', 'Engagement citoyen', 'politique, syndicat, syndical, citoyen, citoyenne, elu=, elue=, conseil municipal, delegue, representant'],
+      ['fa-certificate', 'Certification', 'certification, certifie, certifiee, toeic, toefl, ielts, pix=, tosa, voltaire, brevet, habilitation, diplome'],
+      ['fa-language', 'Langues', 'langues etrangeres, langue etrangere, linguistique, tandem, traduction, interpretariat, anglais, espagnol, allemand, italien, portugais, arabe, russe, neerlandais, bilingue, trilingue, courant=, lsf='],
+      // Sports
+      ['fa-hand-fist', 'Arts martiaux, boxe', 'arts martiaux, art martial, judo, karate, boxe, taekwondo, aikido, kung fu, mma=, krav maga, jujitsu, jiu-jitsu, ju-jitsu, self-defense, escrime, lutte'],
+      ['fa-futbol', 'Football, sports collectifs', 'football, foot=, futsal, handball, hand=, sports collectifs, sport collectif'],
+      ['fa-football', 'Rugby', 'rugby, football americain'],
+      ['fa-basketball', 'Basket', 'basket, basketball'],
+      ['fa-volleyball', 'Volley', 'volley, beach-volley, beach volley'],
+      ['fa-table-tennis-paddle-ball', 'Tennis, raquettes', 'tennis, badminton, squash, padel, ping-pong, ping pong'],
+      ['fa-golf-ball-tee', 'Golf', 'golf'],
+      ['fa-bowling-ball', 'Bowling', 'bowling, petanque, billard, flechettes'],
+      ['fa-hockey-puck', 'Hockey', 'hockey'],
+      ['fa-person-skiing', 'Ski', 'ski=, skis=, skier, snowboard, sports d hiver, glisse'],
+      ['fa-person-skating', 'Patin, roller', 'patin, patinage, roller, skate, skateboard, trottinette'],
+      ['fa-person-swimming', 'Natation', 'natation, nage, nager, piscine, plongee, apnee, aquagym, water-polo, triathlon, sauvetage aquatique'],
+      ['fa-sailboat', 'Voile, sports nautiques', 'voile=, surf, kitesurf, planche a voile, kayak, canoe, aviron, paddle, bateau, nautique, nautiques'],
+      ['fa-person-biking', 'Vélo', 'velo, cyclisme, vtt=, bmx=, cycliste'],
+      ['fa-person-hiking', 'Randonnée', 'randonnee, randonnees, rando=, trek, trekking, marche=, marche nordique, balade, balades'],
+      ['fa-mountain', 'Montagne, escalade', 'montagne, escalade, alpinisme, via ferrata, speleologie, grimpe'],
+      ['fa-dumbbell', 'Musculation, fitness', 'musculation, muscu=, fitness, crossfit, salle de sport, halterophilie, cardio'],
+      ['fa-spa', 'Yoga, bien-être', 'yoga, meditation, relaxation, sophrologie, bien-etre, bien etre, pilates, tai chi, qi gong'],
+      ['fa-horse', 'Équitation', 'equitation, cheval, chevaux, poney, equestre'],
+      ['fa-trophy', 'Compétition', 'competition, championnat, tournoi, medaille, champion, haut niveau'],
+      ['fa-person-running', 'Course, sport', 'course a pied, running, trail, jogging, marathon, semi-marathon, athletisme, sport=, sports=, sportif, sportive, danse, zumba, salsa, gymnastique, gym='],
+      // Jeux (avant « vidéo »)
+      ['fa-gamepad', 'Jeux vidéo', 'jeux video, jeu video, gaming, gamer, console, consoles, esport, e-sport, retrogaming'],
+      ['fa-dice-d20', 'Jeux de rôle', 'jeux de role, jeu de role, jdr=, donjons, grandeur nature, wargame, figurines'],
+      ['fa-chess', 'Échecs, jeux de société', 'echecs, jeux de societe, jeu de societe, jeux de plateau, jeux de cartes, belote, poker, tarot, bridge, scrabble, escape game'],
+      ['fa-puzzle-piece', 'Puzzles, énigmes', 'puzzle, puzzles, casse-tete, enigme, enigmes, sudoku, mots croises, rubik'],
+      ['fa-dice', 'Jeux', 'jeu=, jeux='],
+      // Culture, loisirs
+      ['fa-guitar', 'Guitare', 'guitare, guitariste, basse=, ukulele'],
+      ['fa-drum', 'Batterie', 'batterie, batteur, percussion, percussions'],
+      ['fa-microphone', 'Chant', 'chant=, chanter, chanteur, chanteuse, chorale, karaoke, podcast'],
+      ['fa-music', 'Musique', 'musique, musicien, musicienne, concert, concerts, piano, pianiste, violon, solfege, festival, festivals, orchestre, fanfare, dj='],
+      ['fa-masks-theater', 'Théâtre', 'theatre, impro, improvisation, comedie, cirque, spectacle, spectacles, stand-up'],
+      ['fa-video', 'Vidéo', 'montage video, youtube, video=, videos=, realisation, tournage, streaming, twitch'],
+      ['fa-film', 'Cinéma, séries', 'cinema, film, films, serie, series, cine='],
+      ['fa-camera', 'Photo', 'photo, photos, photographie, photographe'],
+      ['fa-palette', 'Dessin, peinture', 'dessin, dessiner, peinture, aquarelle, art=, arts=, arts plastiques, illustration, graphisme, street art, sculpture, poterie, ceramique, calligraphie'],
+      ['fa-feather', 'Écriture', 'ecriture, ecrire, poesie, blog, blogueur, nouvelles litteraires, journalisme, redaction'],
+      ['fa-book-open', 'Lecture', 'lecture, lire=, livre, livres, roman, romans, litterature, bibliotheque, bd=, bandes dessinees, manga, mangas, comics, polar, polars, science-fiction, fantasy'],
+      ['fa-scissors', 'Couture, loisirs créatifs', 'couture, tricot, broderie, crochet, mode=, stylisme, loisirs creatifs, scrapbooking'],
+      ['fa-hammer', 'Bricolage', 'bricolage, bricoler, menuiserie, ebenisterie, diy=, renovation, maquette, maquettes, modelisme, travail du bois'],
+      ['fa-wrench', 'Mécanique', 'mecanique, restauration de vehicules, voitures anciennes, garage'],
+      ['fa-wine-glass', 'Œnologie', 'vin=, vins=, oenologie, degustation, sommellerie'],
+      ['fa-beer-mug-empty', 'Brassage', 'biere, bieres, brassage, brasserie'],
+      ['fa-mug-hot', 'Café, thé', 'cafe=, the=, torrefaction, barista'],
+      ['fa-utensils', 'Cuisine', 'cuisine, cuisiner, patisserie, patissier, gastronomie, epicur, restaurant, restaurants, recettes, barbecue, boulangerie'],
+      ['fa-torii-gate', 'Japon, Asie', 'japon, japonaise, japonais, asie, asiatique, chine, chinoise, coree, coreen, coreenne, culture japonaise, kpop, k-pop'],
+      ['fa-campground', 'Camping, scoutisme', 'camping, bivouac, scout, scouts, scoutisme, plein air, survie, van='],
+      ['fa-plane', 'Voyages', 'voyage, voyages, voyager, road trip, roadtrip, sac a dos, backpacking, tour du monde, pvt=, erasmus, expatriation'],
+      ['fa-earth-europe', 'Cultures du monde', 'cultures du monde, cultures etrangeres, interculturel, geopolitique, international'],
+      ['fa-compass', 'Orientation, géographie', 'geographie, cartographie, course d orientation, geocaching'],
+      ['fa-landmark', 'Histoire, patrimoine', 'histoire, historique, patrimoine, musee, musees, archeologie, genealogie, monuments'],
+      ['fa-building-columns', 'Architecture', 'architecture, urbanisme, design='],
+      ['fa-place-of-worship', 'Spiritualité', 'religion, eglise, foi=, spiritualite, philosophie'],
+      // Nature, animaux
+      ['fa-fish', 'Pêche', 'peche, pecheur, aquariophilie, aquarium'],
+      ['fa-paw', 'Animaux', 'animaux, animal, animaliere, chien, chiens, chat=, chats=, nac=, refuge, spa=, canin, felin, soins animaliers'],
+      ['fa-dove', 'Oiseaux', 'oiseaux, ornithologie, apiculture, abeilles'],
+      ['fa-seedling', 'Jardinage', 'jardinage, jardin, potager, plantes, botanique, permaculture, horticulture, paysagisme'],
+      ['fa-recycle', 'Écologie', 'ecologie, ecologique, zero dechet, recyclage, developpement durable, climat, environnement'],
+      ['fa-tree', 'Nature', 'nature, foret, forets, sylviculture, chasse'],
+      ['fa-umbrella-beach', 'Mer, plage', 'mer=, plage, ocean, littoral'],
+      // Sciences, techniques
+      ['fa-robot', 'Robotique, électronique', 'robotique, robot, robots, arduino, raspberry, electronique, impression 3d, drone, drones, domotique, makers, fablab'],
+      ['fa-laptop-code', 'Informatique', 'informatique, programmation, code=, coder, coding, developpement web, developpement logiciel, tech=, high-tech, high tech, nouvelles technologies, numerique, ia=, intelligence artificielle, linux, open source, cybersecurite, hacking, montage pc, pc=, chatbot, chatbots'],
+      ['fa-stamp', 'Collections', 'collection, collections, collectionneur, philatelie, timbres, numismatique, brocante, brocantes, vide-grenier, chine='],,
+      ['fa-moon', 'Astronomie', 'astronomie, astrophysique, espace=, etoiles, conquete spatiale'],
+      ['fa-flask', 'Sciences', 'sciences, science=, chimie, physique, biologie, vulgarisation scientifique'],
+      ['fa-calculator', 'Mathématiques', 'mathematiques, maths=, math=, logique'],
+      ['fa-chart-line', 'Finance, bourse', 'finance, bourse, investissement, economie, crypto, cryptomonnaies, trading'],
+      ['fa-plane-departure', 'Aviation', 'aviation, pilote, pilotage, aeronautique, ulm=, parapente, parachute, parachutisme, vol libre, aeromodelisme'],
+      ['fa-train', 'Trains', 'train, trains, ferroviaire, modelisme ferroviaire'],
+      ['fa-brain', 'Développement personnel', 'developpement personnel, psychologie, neurosciences, curiosite, apprendre, autodidacte'],
+      ['fa-graduation-cap', 'Formation, enseignement', 'formation=, enseignement, cours particuliers, soutien scolaire, transmission, pedagogie'],
+      ['fa-lightbulb', 'Créativité, projets', 'creativite, innovation, entrepreneuriat, projets personnels, side project, startup'],
+      ['fa-users', 'Vie associative, réseau', 'vie associative, club=, reseau, networking, communaute, bureau des eleves, bde='],
+    ];
+    // Icônes en plus, à choisir à la main (sans mot-clé)
+    const ICONES_PLUS = [['fa-star', 'Étoile'], ['fa-heart', 'Cœur'], ['fa-circle-info', 'Information'], ['fa-check', 'Coche'], ['fa-award', 'Distinction'],
+      ['fa-medal', 'Médaille'], ['fa-flag', 'Drapeau'], ['fa-globe', 'Monde'], ['fa-sun', 'Soleil'], ['fa-snowflake', 'Neige'], ['fa-house', 'Maison'],
+      ['fa-briefcase', 'Travail'], ['fa-user', 'Personne'], ['fa-comments', 'Échanges'], ['fa-headphones', 'Écoute'], ['fa-pen', 'Stylo'], ['fa-bicycle', 'Bicyclette'],
+      ['fa-cake-candles', 'Fête'], ['fa-gift', 'Cadeau'], ['fa-baby', 'Bébé'], ['fa-dog', 'Chien'], ['fa-cat', 'Chat'], ['fa-tree-city', 'Ville'], ['fa-bus', 'Bus']];
+    const sansAccent = t => String(t).toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '');
+    function motsCles(texte, cles) {
+      const t = ' ' + sansAccent(texte).replace(/[^a-z0-9+]+/g, ' ').trim() + ' ';
+      return cles.split(',').some(k => {
+        k = k.trim(); if (!k) return false;
+        const exact = k.endsWith('='); k = k.replace(/=$/, '').replace(/[^a-z0-9+]+/g, ' ').trim();
+        return t.includes(' ' + k + (exact ? ' ' : ''));
+      });
     }
+    function iconesPour(t) { return ICONES.filter(([, , cles]) => motsCles(t, cles)).map(x => x[0]); }
+    function iconePour(t) { return iconesPour(t)[0] || 'fa-star'; }
+    // Rubriques où les icônes suivent le texte et se choisissent au clic
+    function rubriqueIcones(el) {
+      const h = el.closest('.avoid-break')?.querySelector('h3');
+      return h && /divers|intérêt|interet|loisir/i.test(h.textContent) ? h : null;
+    }
+    function iconeParDefaut(el) { return /divers/i.test(rubriqueIcones(el)?.textContent || '') ? 'fa-circle-info' : 'fa-star'; }
+    function poserIcone(ico, ic) {
+      const actuelle = [...ico.classList].find(c => c.startsWith('fa-') && c !== 'fa-solid');
+      if (actuelle !== ic) { if (actuelle) ico.classList.remove(actuelle); ico.classList.add(ic); }
+    }
+    // L'icône suit le texte (sauf si elle a été choisie à la main)
+    let texteAvant = '';
+    document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('#cvContent [contenteditable="true"]'); if (el) texteAvant = el.textContent; });
+    function majIcone(el, final) {
+      const old = el.previousElementSibling;
+      if (!old || !old.matches('i.fa-solid') || old.matches('.fa-language') || old.hasAttribute('data-icone-main') || !rubriqueIcones(el)) return;
+      let ic = iconePour(el.textContent);
+      if (ic === 'fa-star') {
+        if (!final || iconePour(texteAvant) === 'fa-star') return;   // rien de reconnu : on garde l'icône
+        ic = iconeParDefaut(el);
+      }
+      poserIcone(old, ic);
+    }
+    /* ----- Choisir une icône à la main : en mode Modifier, clic sur l'icône ----- */
+    function horsChoixIcone(e) { if (!e.target.closest('#choixIcone')) fermerChoixIcone(); }
+    function clavierChoixIcone(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermerChoixIcone(); } }
+    function fermerChoixIcone() {
+      document.getElementById('choixIcone')?.remove();
+      document.removeEventListener('keydown', clavierChoixIcone, true);
+      document.removeEventListener('mousedown', horsChoixIcone, true);
+    }
+    function ouvrirChoixIcone(ico) {
+      fermerChoixIcone();
+      const texte = (ico.nextElementSibling?.textContent || '').trim();
+      const liste = ICONES.map(([ic, lib, cles]) => ({ ic, lib, cles })).concat(ICONES_PLUS.map(([ic, lib]) => ({ ic, lib, cles: '' })));
+      const sugg = iconesPour(texte);
+      const f = document.createElement('div'); f.id = 'choixIcone';
+      f.className = 'no-print fixed z-[85] bg-white rounded-xl shadow-2xl border border-slate-200 p-3 w-[330px] text-[12px] text-slate-600';
+      f.style.cssText = 'position:fixed;width:330px;';
+      f.innerHTML = '<input class="ci-q w-full border border-slate-300 rounded-lg px-2 py-1 mb-2" placeholder="Chercher : sport, enfants, musique…">'
+        + '<div class="ci-sugg"></div><div class="ci-grille grid grid-cols-8 gap-1 max-h-[200px] overflow-y-auto" style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-height:200px;overflow-y:auto"></div>'
+        + '<div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-100"><button type="button" class="ci-auto underline hover:text-slate-900" title="L\'icône suivra de nouveau le texte">Automatique</button><span class="text-slate-400 text-[11px]">Entrée = 1re icône · Échap</span></div>';
+      const bouton = x => '<button type="button" data-ic="' + x.ic + '" title="' + ec(x.lib) + '" class="w-8 h-8 rounded-md hover:bg-slate-100 flex items-center justify-center' + (ico.classList.contains(x.ic) ? ' bg-blue-50 ring-1 ring-blue-400' : '') + '"><i class="fa-solid ' + x.ic + ' text-[14px] text-slate-700"></i></button>';
+      const remplir = q => {
+        const n = sansAccent(q).trim();
+        const vis = n ? liste.filter(x => sansAccent(x.lib + ' ' + x.cles).includes(n)) : liste;
+        f.querySelector('.ci-grille').innerHTML = vis.map(bouton).join('') || '<span class="col-span-8 text-slate-400">Aucune icône pour ce mot, essayez-en un autre.</span>';
+        f.querySelector('.ci-sugg').innerHTML = !n && sugg.length
+          ? '<div class="text-[11px] text-slate-400 mb-1">Suggérées pour « ' + ec(texte) + ' »</div><div class="flex flex-wrap gap-1 mb-2">' + sugg.map(ic => bouton(liste.find(x => x.ic === ic))).join('') + '</div><div class="text-[11px] text-slate-400 mb-1">Toutes</div>' : '';
+      };
+      remplir('');
+      const q = f.querySelector('.ci-q');
+      q.addEventListener('input', () => remplir(q.value));
+      q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); f.querySelector('.ci-grille [data-ic]')?.click(); } });
+      f.addEventListener('click', e => {
+        const b = e.target.closest('[data-ic]'); if (!b) return;
+        memoriser(); poserIcone(ico, b.dataset.ic); ico.setAttribute('data-icone-main', ''); memoireAuto(); fermerChoixIcone();
+      });
+      f.querySelector('.ci-auto').onclick = () => {
+        memoriser(); ico.removeAttribute('data-icone-main');
+        const ic = iconePour(texte); poserIcone(ico, ic === 'fa-star' ? iconeParDefaut(ico) : ic); memoireAuto(); fermerChoixIcone();
+      };
+      document.body.appendChild(f);
+      const placer = () => {
+        const r = ico.getBoundingClientRect();
+        f.style.left = Math.max(8, Math.min(r.left - 10, innerWidth - f.offsetWidth - 8)) + 'px';
+        f.style.top = (r.bottom + 6 + f.offsetHeight > innerHeight ? Math.max(8, r.top - f.offsetHeight - 6) : r.bottom + 6) + 'px';
+      };
+      placer(); setTimeout(placer, 60);   // les styles Tailwind arrivent un instant après
+      document.addEventListener('keydown', clavierChoixIcone, true);
+      document.addEventListener('mousedown', horsChoixIcone, true);
+      q.focus();
+    }
+    document.addEventListener('click', e => {
+      if (!isEditMode) return;
+      const ico = e.target.closest && e.target.closest('#cvContent li[data-item] > i.fa-solid');
+      if (!ico || ico.matches('.fa-language') || !rubriqueIcones(ico)) return;
+      e.preventDefault(); e.stopPropagation(); ouvrirChoixIcone(ico);
+    }, true);
 
     function titreGauche(t) {
       return '<h3 contenteditable="false" class="text-[13px] font-extrabold cv-text-accent2 uppercase tracking-wider mb-2 flex items-center gap-2"><span class="inline-block w-1.5 h-1.5 cv-bg-accent2 rotate-45"></span> ' + t + '</h3>';
@@ -781,7 +970,7 @@
     }
     ['input', 'focusout'].forEach(ev => document.addEventListener(ev, e => {
       const el = e.target.closest && e.target.closest('#cvContent [contenteditable="true"]');
-      if (el) majDrapeau(el, ev === 'focusout');
+      if (el) { majDrapeau(el, ev === 'focusout'); majIcone(el, ev === 'focusout'); if (ev === 'focusout') memoireAuto(); }
     }));
     function ligneIcone(f, texte, icone) {
       return '<li data-item class="flex items-center gap-2"><i class="fa-solid ' + icone + ' cv-text-accent2 text-[10px] w-3.5 text-center"></i><span contenteditable="false" data-f="' + f + '">' + ec(texte) + '</span></li>';
@@ -807,7 +996,7 @@
       const blocListe = (titre, f, items, ic) => items.length ? '<div class="avoid-break">' + titreGauche(titre) + '<ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1">' + items.map(x => ligneIcone(f, x, ic(x))).join('') + '</ul></div>' : '';
       g += blocListe('Outils & logiciels', 'outil', liste(d.outils), () => 'fa-check');
       const lg = liste(d.langues);
-      if (lg.length) g += '<div class="avoid-break">' + titreGauche('Langues') + '<ul class="space-y-1.5 text-[11.5px] text-slate-200 pl-1">' + lg.map(ligneLangue).join('') + '</ul></div>';
+      if (lg.length) g += '<div class="avoid-break">' + titreGauche('Langues') + '<ul class="cv-langues flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] text-slate-200 pl-1">' + lg.map(ligneLangue).join('') + '</ul></div>';
       g += blocListe('Divers', 'divers', liste(d.divers), x => iconePour(x) === 'fa-star' ? 'fa-circle-info' : iconePour(x));
       const it = liste(d.interets);
       if (it.length) g += '<div class="avoid-break">' + titreGauche("Centres d'intérêt") + '<ul class="grid grid-cols-2 gap-y-1.5 text-[11px] text-slate-200">' + it.map(x => ligneIcone('interet', x, iconePour(x))).join('') + '</ul></div>';
@@ -820,7 +1009,7 @@
         exps.forEach((x, i) => {
           const un = i === 0, m = liste(x.missions);
           r += '<div data-item data-bloc="exp" class="text-[10px]' + (un ? ' bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-100' : '') + '">'
-            + '<div class="absolute ' + (un ? '-left-[23px] top-[13px] cv-bg-accent' : '-left-[21px] top-1 bg-slate-300') + ' w-2 h-2 rounded-full"></div>'
+            + '<div class="absolute ' + (un ? '-left-[22px] top-[13px] cv-bg-accent' : '-left-[21px] top-1 bg-slate-300') + ' w-2 h-2 rounded-full"></div>'
             + '<div class="flex items-baseline justify-between gap-2"><span contenteditable="false" data-f="poste" class="font-bold text-slate-800 uppercase">' + ec(x.poste) + '</span>'
             + '<div class="flex items-center gap-2 shrink-0"><span contenteditable="false" data-f="dates" class="' + (un ? 'cv-text-accent font-black text-[8.5px]' : 'text-slate-400 text-[9px] font-bold') + ' whitespace-nowrap">' + ec(x.dates) + '</span>'
             + (x.duree ? '<span contenteditable="false" data-f="duree" class="text-slate-500 italic text-[8.5px] whitespace-nowrap">' + ec(x.duree) + '</span>' : '') + '</div></div>'
@@ -1045,7 +1234,7 @@
        On peut ouvrir directement un profil avec ?profil=fe dans l'adresse. */
     let PROFILS = JSON.parse(document.getElementById('cvProfils').textContent);
 
-    const THEME_DEFAUT = { accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter', fontName: 'Oswald', zoom: 100, photo: false };
+    const THEME_DEFAUT = { accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter', fontName: 'Oswald', zoom: 100, photo: false, langues: 'ligne' };
     // Thèmes prêts à l'emploi : un clic applique couleurs et polices
     const PRESETS = [
       { nom: 'Terracotta', accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter',         fontName: 'Oswald' },
@@ -1348,6 +1537,8 @@
       const img = photosIci()[0];
       $('cvContent').classList.toggle('photo-on', !!(t.photo && img && img.getAttribute('src')));
       $('thPhoto').checked = !!t.photo;
+      $('cvContent').classList.toggle('langues-liste', t.langues === 'liste');
+      $('thLangues').value = t.langues === 'liste' ? 'liste' : 'ligne';
       setTimeout(checkOverflow, 60);
       if (document.fonts) document.fonts.ready.then(checkOverflow);
     }
@@ -1431,6 +1622,7 @@
     }
     function addItemTools() {
       const cur = profilActif().id;
+      document.querySelectorAll('#cvContent li[data-item] > i.fa-solid').forEach(i => i.classList.toggle('ico-choix', !i.matches('.fa-language') && !!rubriqueIcones(i)));
       document.querySelectorAll('#cvContent [data-item]').forEach(item => {
         if (item.querySelector(':scope > .item-tools')) return;
         const ids = idsDe(item);
