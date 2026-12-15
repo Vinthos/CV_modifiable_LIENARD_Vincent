@@ -75,6 +75,10 @@
       }
       /* un filtre CSS (drop-shadow) transforme le texte en image dans le PDF : on le retire, le nom reste sélectionnable */
       .cv-nom { filter: none !important; }
+      /* Logiciels de tri des CV (ATS) : le texte du PDF suit l'ordre de lecture (rubrique puis contenu, colonne de gauche puis de droite)
+         et le titre ne sort plus lettre par lettre */
+      #cvContent *:not(.absolute) { position: relative; }
+      #cvContent .tracking-\[0\.18em\] { letter-spacing: 0.1em !important; }
       #cvContent {
         width: 210mm;
         height: 297mm;
