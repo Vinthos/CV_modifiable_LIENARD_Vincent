@@ -1442,11 +1442,11 @@
       if (!(await boite({ texte: "Revenir à la version du fichier ?\n\nLes modifications non enregistrées (gardées dans ce navigateur) seront perdues.", ok: 'Revenir au fichier', danger: true }))) return;
       memoirePrete = false; clearTimeout(minuteurAuto);
       try { localStorage.removeItem(CLE_AUTO); } catch (e) {}
-      sessionStorage.setItem('cvRetourFichier', '1');
+      try { sessionStorage.setItem('cvRetourFichier', '1'); } catch (e) {}
       location.reload();
     }
     window.addEventListener('load', () => {
-      if (sessionStorage.getItem('cvRetourFichier')) { sessionStorage.removeItem('cvRetourFichier'); setTimeout(() => signaler('Version du fichier rechargée'), 600); }
+      try { if (sessionStorage.getItem('cvRetourFichier')) { sessionStorage.removeItem('cvRetourFichier'); setTimeout(() => signaler('Version du fichier rechargée'), 600); } } catch (e) {}
     });
     window.addEventListener('load', () => setTimeout(verifierMemoire, 400));
     window.addEventListener('beforeunload', () => { clearTimeout(minuteurAuto); ecrireMemoire(); });
@@ -1785,9 +1785,12 @@
     }
 
     // La 1re fois : bien choisir la destination du PDF (le navigateur retient ensuite ce choix)
+    let astucePDFvue = false;
     async function imprimer() {
       if (isEditMode) toggleEditMode();
-      if (!localStorage.getItem('cvAstucePDF')) {
+      let vue = astucePDFvue;   // si le navigateur refuse la mémoire (fichier ouvert depuis le disque), on la garde le temps de la page
+      try { vue = vue || !!localStorage.getItem('cvAstucePDF'); } catch (e) {}
+      if (!vue) {
         const ok = await boite({ ok: 'Continuer', texte:
           'Pour enregistrer votre CV en PDF, dans la fenêtre qui va s\'ouvrir :\n'
           + 'Destination → « Fichier PDF » (ou « Enregistrer au format PDF »).\n\n'
@@ -1796,6 +1799,7 @@
           + 'Pour imprimer sur papier, choisissez simplement votre imprimante.\n\n'
           + 'Le navigateur retient ensuite votre choix : ce message ne s\'affichera plus.' });
         if (!ok) return;
+        astucePDFvue = true;
         try { localStorage.setItem('cvAstucePDF', '1'); } catch (e) {}
       }
       window.print();   // directement dans le clic : Chrome peut ignorer une impression lancée en différé
