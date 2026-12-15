@@ -1798,7 +1798,7 @@
         if (!ok) return;
         try { localStorage.setItem('cvAstucePDF', '1'); } catch (e) {}
       }
-      setTimeout(() => window.print(), 50);
+      window.print();   // directement dans le clic : Chrome peut ignorer une impression lancée en différé
     }
 
 
