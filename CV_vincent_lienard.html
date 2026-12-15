@@ -216,7 +216,7 @@
             <i class="fa-solid fa-rotate-left text-red-600 mt-0.5 w-4 text-center"></i><span><b>Revenir à la version du fichier</b><br><span class="text-[11.5px] text-slate-500">Votre travail est gardé tout seul dans ce navigateur et repris à chaque ouverture. Ceci l'abandonne et recharge le fichier tel qu'il a été enregistré. À faire aussi sur un ordinateur partagé.</span></span></button>
         </div>
       </span>
-      <button type="button" onclick="imprimer()" title="Pour un PDF : dans la fenêtre qui s'ouvre, Destination = « Fichier PDF » (ou « Enregistrer au format PDF »)" class="tb-btn bg-[#b8513b] hover:bg-[#a0402b] text-white"><i class="fa-solid fa-file-pdf"></i> PDF / Imprimer</button>
+      <button type="button" onclick="imprimer()" title="Pour un PDF : Destination = « Fichier PDF » (ou « Enregistrer au format PDF »), pas « Microsoft Print to PDF » qui rend le texte illisible pour les logiciels de tri des CV" class="tb-btn bg-[#b8513b] hover:bg-[#a0402b] text-white"><i class="fa-solid fa-file-pdf"></i> PDF / Imprimer</button>
       <button type="button" id="btnReplier" onclick="replierBarre()" title="Replier la barre" class="tb-ico"><i class="fa-solid fa-chevron-up"></i></button>
     </div>
 
@@ -1784,9 +1784,21 @@
       applyProfil(document.body.dataset.profilActif);
     }
 
-    function imprimer() {
+    // La 1re fois : bien choisir la destination du PDF (le navigateur retient ensuite ce choix)
+    async function imprimer() {
       if (isEditMode) toggleEditMode();
-      window.print();
+      if (!localStorage.getItem('cvAstucePDF')) {
+        const ok = await boite({ ok: 'Continuer', texte:
+          'Pour enregistrer votre CV en PDF, dans la fenêtre qui va s\'ouvrir :\n'
+          + 'Destination → « Fichier PDF » (ou « Enregistrer au format PDF »).\n\n'
+          + 'N\'utilisez pas « Microsoft Print to PDF » ni une autre imprimante PDF : elles transforment le texte en image. '
+          + 'Les logiciels qui trient les CV ne pourraient plus le lire, et le recruteur ne pourrait pas copier votre nom ou votre e-mail.\n\n'
+          + 'Pour imprimer sur papier, choisissez simplement votre imprimante.\n\n'
+          + 'Le navigateur retient ensuite votre choix : ce message ne s\'affichera plus.' });
+        if (!ok) return;
+        try { localStorage.setItem('cvAstucePDF', '1'); } catch (e) {}
+      }
+      setTimeout(() => window.print(), 50);
     }
 
 
