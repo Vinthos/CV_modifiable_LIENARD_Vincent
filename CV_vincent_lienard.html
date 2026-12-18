@@ -159,6 +159,34 @@
     /* « Ajouter un bloc existant » : l'expérience d'en-tête (encadrée, point de couleur) se repère comme dans le CV */
     .res-entete { position: relative; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px 5px 21px; }
     .res-entete::before { content: ''; position: absolute; left: 8px; top: 11px; width: 8px; height: 8px; border-radius: 9999px; background: var(--acc, #b8513b); }
+    /* Cadrer la photo : aperçu dans la forme choisie, à faire glisser */
+    .cadre-zone { width: 240px; height: 240px; max-width: 100%; margin: 0 auto 16px; position: relative; overflow: hidden; touch-action: none; cursor: grab;
+      background: #e2e8f0; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #cbd5e1; }
+    .cadre-zone.glisse { cursor: grabbing; }
+    #cvContent .cv-photo.photo-cassee { display: none !important; }
+    .cadre-zone canvas { width: 100%; height: 100%; display: block; }
+    .cadre-reglage { display: grid; grid-template-columns: 128px 1fr 46px; align-items: center; gap: 8px; font-size: 12.5px; color: #475569; margin-bottom: 6px; }
+    .cadre-reglage input[type=range] { width: 100%; accent-color: #7c3aed; }
+    /* « Vos photos » dans Apparence, et la fenêtre « Mettre sur d'autres CV » */
+    .photo-carte { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 9px 12px; }
+    .photo-vign-bloc { position: relative; display: inline-flex; }
+    .photo-vign { width: 42px; height: 42px; border-radius: 50%; padding: 0; overflow: hidden; cursor: pointer; display: block;
+      background: #e2e8f0; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; }
+    .photo-vign img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-vign:hover { box-shadow: 0 0 0 2px #a78bfa; }
+    .photo-vign.choisie { box-shadow: 0 0 0 3px #7c3aed; }
+    .photo-vign.cassee { background: #fee2e2; }
+    .photo-vign.cassee img { visibility: hidden; }
+    .photo-vign-x { position: absolute; top: -7px; right: -9px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+      border: 1px solid #cbd5e1; color: #64748b; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .photo-vign-x:hover { color: #dc2626; border-color: #fca5a5; }
+    .photo-ligne { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 13px; }
+    .photo-ligne:hover { background: #f8fafc; }
+    .photo-ligne.fait { cursor: default; background: #f8fafc; }
+    .photo-ligne input { width: 16px; height: 16px; accent-color: #7c3aed; flex: none; }
+    .photo-ligne img, .photo-ligne .photo-vide { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
+    .photo-ligne .photo-vide { background: #e2e8f0; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .photo-apercu { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c4b5fd; }
     .chip-entete { display: inline-flex; align-items: center; height: 17px; padding: 0 7px; margin-right: 6px; border-radius: 9999px; vertical-align: 1px;
       background: var(--acc, #b8513b); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 
@@ -314,6 +342,26 @@
     <!-- Panneau Apparence -->
     <div id="apparence" class="repliable hidden max-w-[1180px] mx-auto mt-2.5 pt-2.5 border-t border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-slate-600">
       <span class="font-semibold text-slate-700">Profil « <span id="thProfilNom"></span> »</span>
+      <div class="photo-carte basis-full">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span class="font-semibold text-slate-700"><i class="fa-solid fa-image-portrait text-violet-600"></i> Photo</span>
+          <label class="flex items-center gap-1"><input type="checkbox" id="thPhoto" onchange="memoriser(); majTheme('photo', this.checked)"> Afficher sur ce CV</label>
+          <span id="photoCommune" class="text-[11px] text-slate-400"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-2">
+          <span class="text-slate-500">Vos photos :</span>
+          <span id="photosListe" class="flex flex-wrap items-center gap-3"></span>
+          <label class="tb-mini cursor-pointer" title="Ajouter une photo de l'ordinateur ou du téléphone : elle est intégrée au fichier"><i class="fa-solid fa-upload"></i> Fichier<input type="file" accept="image/*" class="hidden" onchange="photoFichier(this)"></label>
+          <button type="button" class="tb-mini" onclick="photoLien()" title="Ajouter une image en ligne par son adresse : elle est copiée dans le CV si le site le permet"><i class="fa-solid fa-link"></i> Lien</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-2">
+          <button type="button" class="tb-mini" onclick="ouvrirCadrage()" title="Zoomer et placer la photo dans le rond ou le carré : tous les CV qui l'utilisent suivent"><i class="fa-solid fa-crop-simple"></i> Cadrer</button>
+          <button type="button" class="tb-mini" onclick="ouvrirPhotoCV()" title="Choisir d'autres CV où mettre et afficher cette photo"><i class="fa-solid fa-images"></i> Mettre sur d'autres CV…</button>
+          <label class="flex items-center gap-1">Forme <select id="thPhotoForme" onchange="memoriser(); majTheme('photoForme', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"><option value="rond">ronde</option><option value="carre">carrée, coins arrondis</option></select></label>
+          <label class="flex items-center gap-1"><input type="checkbox" id="thPhotoBord" onchange="memoriser(); majTheme('photoBordure', this.checked)"> bordure blanche</label>
+          <button type="button" class="tb-mini" onclick="photoRetirer()" title="Retirer la photo de ce CV : elle reste dans « Vos photos »"><i class="fa-solid fa-trash-can"></i> Retirer de ce CV</button>
+        </div>
+      </div>
       <span class="flex items-center gap-1.5 basis-full">Thèmes <span id="thPresets" class="flex flex-wrap gap-1"></span></span>
       <label class="flex items-center gap-1.5">Bandeau &amp; titres <input type="color" id="thAccent" oninput="majTheme('accent', this.value)"></label>
       <label class="flex items-center gap-1.5">Titres à gauche <input type="color" id="thAccent2" oninput="majTheme('accent2', this.value)"></label>
@@ -322,14 +370,6 @@
       <label class="flex items-center gap-1.5">Nom <select id="thFontName" onchange="majTheme('fontName', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"></select></label>
       <label class="flex items-center gap-1.5">Taille <input type="range" id="thZoom" min="80" max="115" step="1" oninput="majTheme('zoom', +this.value)"><span id="thZoomVal" class="w-9 text-right"></span></label>
       <label class="flex items-center gap-1.5">Langues <select id="thLangues" onchange="memoriser(); majTheme('langues', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"><option value="ligne">côte à côte</option><option value="liste">une par ligne</option></select></label>
-      <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1">Photo
-        <label class="tb-mini cursor-pointer" title="Choisir une photo sur l'ordinateur : elle est intégrée au fichier"><i class="fa-solid fa-upload"></i> Fichier<input type="file" accept="image/*" class="hidden" onchange="photoFichier(this)"></label>
-        <button type="button" class="tb-mini" onclick="photoLien()" title="Utiliser l'adresse d'une image en ligne"><i class="fa-solid fa-link"></i> Lien</button>
-        <button type="button" class="tb-mini" onclick="photoRetirer()" title="Retirer la photo"><i class="fa-solid fa-trash-can"></i></button>
-        <label class="flex items-center gap-1"><input type="checkbox" id="thPhoto" onchange="majTheme('photo', this.checked)"> l'afficher dans ce profil</label>
-        <label class="flex items-center gap-1">Forme <select id="thPhotoForme" onchange="memoriser(); majTheme('photoForme', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"><option value="rond">ronde</option><option value="carre">carrée, coins arrondis</option></select></label>
-        <label class="flex items-center gap-1"><input type="checkbox" id="thPhotoBord" onchange="memoriser(); majTheme('photoBord', this.checked)"> bordure blanche</label>
-      </span>
       <button type="button" onclick="themePourTous()" class="btn-sec"><i class="fa-solid fa-users"></i> Appliquer à tous les profils</button>
       <button type="button" onclick="themeDefaut()" class="btn-sec"><i class="fa-solid fa-rotate-left"></i> Par défaut</button>
     </div>
@@ -1113,7 +1153,7 @@
       const exps = liste(d.experiences), forms = liste(d.formations), comps = liste(d.competences);
       let g = '';
       g += '<div class="cv-zoom"><div style="min-height: 225px !important;" class="cv-bg-accent text-white p-5 pt-7 pb-10 slanted-divider text-center relative">'
-        + '<img class="cv-photo" alt="Photo"' + (d.__photo ? ' src="' + ec(d.__photo) + '"' : '') + '>'
+        + '<img class="cv-photo" alt="Photo"' + (d.__photo ? ' src="' + ec(d.__photo) + '"' + (d.__photoCle ? ' data-photo="' + ec(d.__photoCle) + '"' : '') + (d.__cadre ? ' data-cadre="' + ec(d.__cadre) + '"' : '') : '') + '>'
         + '<h2 contenteditable="false" data-f="nom" class="cv-nom text-[2.3rem] font-name-oswald font-bold italic leading-tight tracking-wide drop-shadow-sm">' + ec(d.nom) + '</h2>'
         + '<p contenteditable="false" data-f="titre" style="font-size: 13.5px !important; white-space: pre-line;" class="font-bold tracking-[0.18em] uppercase text-white/90 mt-3 leading-relaxed">' + ec(d.titre) + '</p>'
         + '<p contenteditable="false" data-f="sousTitre" class="text-[11px] text-white/80 mt-1.5 tracking-wide">' + ec(d.sousTitre) + '</p></div>'
@@ -1324,9 +1364,10 @@
       memoriser();
       if (isEditMode) toggleEditMode();
       const id = 'p' + Date.now().toString(36);
-      d.__photo = '';
+      const phIci = photosIci().find(i => i.getAttribute('src') && !i.classList.contains('photo-cassee'));   // le nouveau CV reprend la photo du CV affiché
+      d.__photo = phIci ? phIci.getAttribute('src') : ''; d.__photoCle = phIci ? phIci.dataset.photo || '' : ''; d.__cadre = phIci ? phIci.dataset.cadre || '' : '';
       $('cvContent').insertAdjacentHTML('beforeend', colonnesCV(d, id));
-      PROFILS.push({ id, label, theme: Object.assign(themeDe(profilActif()), { photo: false }) });
+      PROFILS.push({ id, label, theme: Object.assign(themeDe(profilActif()), { photo: !!(phIci && themeDe(profilActif()).photo) }) });
       remplirSelect(); applyProfil(id);
       fermer('fenIA');
       window.scrollTo(0, 0);
@@ -1378,7 +1419,7 @@
       const f = e.target;
       if (!f.classList || !f.classList.contains('fen-fond') || f !== fondTouche) return;
       fondTouche = null;
-      if (f.id === 'fenReserve' || f.id === 'fenColonnes') f.remove(); else fermer(f.id);
+      if (f.id === 'fenReserve' || f.id === 'fenColonnes' || f.id === 'fenCadre' || f.id === 'fenPhotoCV') f.remove(); else fermer(f.id);
     });
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1402,6 +1443,8 @@
   { "id": "vide", "label": "Modèle vide (à remplir)" }
 ]
   </script>
+  <!-- Vos photos : image d'origine et cadrage de chaque photo, gardés une seule fois (mis à jour à chaque enregistrement) -->
+  <script type="application/json" id="cvPhotos">{}</script>
 
   <script>
     /* ===== PROFILS =====
@@ -1409,8 +1452,12 @@
        Tout se gère depuis la barre : + (nouveau profil), renommer, supprimer, et en mode Modifier les boutons de chaque bloc.
        On peut ouvrir directement un profil avec ?profil=fe dans l'adresse. */
     let PROFILS = JSON.parse(document.getElementById('cvProfils').textContent);
+    // « Vos photos » : { clé: { orig, vue, cadre } } ; les photos du CV y renvoient par data-photo
+    let PHOTOS = {};
+    try { PHOTOS = JSON.parse(document.getElementById('cvPhotos').textContent) || {}; } catch (e) {}
+    const PHOTOS_OTEES = new Set();   // supprimées de la liste pendant la session (Ctrl+Z les rend)
 
-    const THEME_DEFAUT = { accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter', fontName: 'Oswald', zoom: 100, photo: false, photoForme: 'rond', photoBord: true, langues: 'ligne' };
+    const THEME_DEFAUT = { accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter', fontName: 'Oswald', zoom: 100, photo: false, photoForme: 'rond', photoBordure: false, langues: 'ligne' };
     // Thèmes prêts à l'emploi : un clic applique couleurs et polices
     const PRESETS = [
       { nom: 'Terracotta', accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter',         fontName: 'Oswald' },
@@ -1497,7 +1544,7 @@
       const c = $('cvContent').cloneNode(true);
       c.querySelectorAll('.item-tools, .fantome-ext, .fantome-cadre').forEach(t => t.remove());
       c.querySelectorAll('.flash-propre').forEach(e => e.classList.remove('flash-propre'));
-      return { html: c.innerHTML, profils: JSON.stringify(PROFILS), actif: document.body.dataset.profilActif };
+      return { html: c.innerHTML, profils: JSON.stringify(PROFILS), actif: document.body.dataset.profilActif, otees: [...PHOTOS_OTEES] };
     }
     function memoriser(e) {
       HIST.avant.push(e || etatCV());
@@ -1510,6 +1557,8 @@
       marquerExemples();
       $('cvContent').querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', isEditMode ? 'true' : 'false'));
       PROFILS = JSON.parse(e.profils);
+      if (e.otees) { PHOTOS_OTEES.clear(); e.otees.forEach(k => PHOTOS_OTEES.add(k)); }
+      rangerPhotos();
       remplirSelect(); applyProfil(e.actif);
       memoireAuto();
     }
@@ -1540,8 +1589,8 @@
       if (document.getElementById('boite')) return;
       if (e.key === 'Escape') {   // Échap ferme la fenêtre ouverte
         if (!$('menuSauve').classList.contains('hidden')) { menuSauve(false); return; }
-        const ouverte = ['fenReserve', 'fenColonnes', 'fenIA', 'fenConseils'].map(x => document.getElementById(x)).find(x => x && !x.classList.contains('hidden'));
-        if (ouverte) { if (ouverte.id === 'fenReserve' || ouverte.id === 'fenColonnes') ouverte.remove(); else ouverte.classList.add('hidden'); }
+        const ouverte = ['fenPhotoCV', 'fenCadre', 'fenReserve', 'fenColonnes', 'fenIA', 'fenConseils'].map(x => document.getElementById(x)).find(x => x && !x.classList.contains('hidden'));
+        if (ouverte) { if (ouverte.id === 'fenReserve' || ouverte.id === 'fenColonnes' || ouverte.id === 'fenCadre' || ouverte.id === 'fenPhotoCV') ouverte.remove(); else ouverte.classList.add('hidden'); }
         return;
       }
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
@@ -1555,7 +1604,7 @@
     /* ----- Sauvegarde JSON : tous les profils et leur contenu, réimportables dans une autre version du fichier ----- */
     function exporterJSON() {
       const e = etatCV();
-      const data = { format: 'cv-profils', version: 1, date: new Date().toISOString(), actif: e.actif, profils: JSON.parse(e.profils), contenu: e.html };
+      const data = { format: 'cv-profils', version: 1, date: new Date().toISOString(), actif: e.actif, profils: JSON.parse(e.profils), contenu: e.html, photos: photosAGarder() };
       const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1584,6 +1633,7 @@
         if (!(await boite({ texte: 'Remplacer tout le contenu par cette sauvegarde ?\n\n' + d.profils.length + ' profil(s) : ' + d.profils.map(p => p.label).join(', ') + '\nSauvegardée le ' + quand + '\n\n(Ctrl+Z pour revenir en arrière)', ok: 'Importer' }))) return;
         if (isEditMode) toggleEditMode();
         memoriser();
+        if (d.photos && typeof d.photos === 'object') Object.keys(d.photos).forEach(k => { PHOTOS[k] = PHOTOS[k] || d.photos[k]; });
         restaurer({ html: d.contenu, profils: JSON.stringify(d.profils), actif: d.profils.some(p => p.id === d.actif) ? d.actif : d.profils[0].id });
         signaler('Sauvegarde importée · pensez à Enregistrer');
       };
@@ -1594,15 +1644,20 @@
     const CLE_AUTO = 'cvAuto:' + decodeURIComponent(location.pathname);
     let memoirePrete = false, minuteurAuto = null;
     // pour comparer deux états sans tenir compte du profil affiché ni du mode Modifier
-    const normCV = h => String(h).replace(/ data-rub="[^"]*"/g, '').replace(/ data-exemple(="")?/g, '').replace(/\s?profil-(off|ghost)/g, '').replace(/contenteditable="true"/g, 'contenteditable="false"').replace(/\s+/g, ' ');
+    const normCV = h => String(h).replace(/ data-(photo|orig|cadre)="[^"]*"/g, '').replace(/ data-rub="[^"]*"/g, '').replace(/ data-exemple(="")?/g, '').replace(/\s?profil-(off|ghost)/g, '').replace(/contenteditable="true"/g, 'contenteditable="false"').replace(/\s+/g, ' ');
     function ecrireMemoire() {
       if (!memoirePrete) return;
-      try { const e = etatCV(); localStorage.setItem(CLE_AUTO, JSON.stringify({ date: Date.now(), html: e.html, profils: e.profils, actif: e.actif })); } catch (err) {}
+      try {
+        const e = etatCV(), m = { date: Date.now(), html: e.html, profils: e.profils, actif: e.actif, photos: photosAGarder() };
+        try { localStorage.setItem(CLE_AUTO, JSON.stringify(m)); }
+        catch (er) { delete m.photos; localStorage.setItem(CLE_AUTO, JSON.stringify(m)); }   // trop gros : le CV d'abord, les photos restent dans le CV
+      } catch (err) {}
     }
     function memoireAuto() { clearTimeout(minuteurAuto); minuteurAuto = setTimeout(ecrireMemoire, 800); }
     async function verifierMemoire() {
       let m = null;
       try { m = JSON.parse(localStorage.getItem(CLE_AUTO) || 'null'); } catch (e) {}
+      if (m && m.photos && typeof m.photos === 'object') Object.keys(m.photos).forEach(k => { PHOTOS[k] = PHOTOS[k] || m.photos[k]; });
       const e = etatCV();
       if (m && m.html && !(normCV(m.html) === normCV(e.html) && m.profils === e.profils)) {
         const profs = JSON.parse(m.profils);
@@ -1727,12 +1782,14 @@
       $('thZoom').value = t.zoom; $('thZoomVal').textContent = t.zoom + ' %';
       $('thProfilNom').textContent = profilActif().label;
       const img = photosIci()[0];
-      $('cvContent').classList.toggle('photo-on', !!(t.photo && img && img.getAttribute('src')));
+      photosCadre().forEach(i => { if (i.getAttribute('src') && i.complete && !i.naturalWidth) i.classList.add('photo-cassee'); });
+      $('cvContent').classList.toggle('photo-on', !!(t.photo && img && img.getAttribute('src') && !img.classList.contains('photo-cassee')));
       $('thPhoto').checked = !!t.photo;
+      majPhotos();
       $('cvContent').classList.toggle('photo-carre', t.photoForme === 'carre');
-      $('cvContent').classList.toggle('photo-sans-bord', !t.photoBord);
+      $('cvContent').classList.toggle('photo-sans-bord', !t.photoBordure);
       $('thPhotoForme').value = t.photoForme === 'carre' ? 'carre' : 'rond';
-      $('thPhotoBord').checked = !!t.photoBord;
+      $('thPhotoBord').checked = !!t.photoBordure;
       $('cvContent').classList.toggle('langues-liste', t.langues === 'liste');
       $('thLangues').value = t.langues === 'liste' ? 'liste' : 'ligne';
       setTimeout(checkOverflow, 60);
@@ -1757,12 +1814,254 @@
     }
     function themeDefaut() { memoriser(); profilActif().theme = Object.assign({}, THEME_DEFAUT); appliquerTheme(); }
     /* ----- Photo : fichier (intégré au HTML, recadré en carré) ou lien ----- */
-    // Photos du CV affiché (chaque personne a la sienne)
+    // Photos du CV affiché (chaque CV a la sienne ; des profils qui partagent une colonne partagent sa photo)
     function photosIci() { return [...document.querySelectorAll('#cvContent .cv-photo')].filter(i => !i.closest('.profil-off')); }
     function poserPhoto(src) {
       memoriser();
-      photosIci().forEach(i => i.src = src);
+      photosIci().forEach(i => { i.classList.remove('photo-cassee'); i.src = src; delete i.dataset.photo; delete i.dataset.orig; delete i.dataset.cadre; });
+      majTheme('photo', true);   // la photo est rangée dans « Vos photos » au passage
+    }
+    /* ----- Cadrer la photo : zoom et position, à partir de l'image d'origine gardée dans le fichier ----- */
+    const CADRE_DEFAUT = { z: 1, x: 50, y: 25 };   // un peu vers le haut : on garde le visage
+    function photosCadre() { return typeof photosIci === 'function' ? photosIci() : [...document.querySelectorAll('#cvContent .cv-photo')]; }
+    function lireCadre(img) {
+      const c = (img.dataset.cadre || '').split(',').map(Number);
+      return c.length === 3 && c.every(n => isFinite(n)) ? { z: c[0], x: c[1], y: c[2] } : Object.assign({}, CADRE_DEFAUT);
+    }
+    // 900 px au plus, en JPEG sur fond blanc : le fichier reste léger
+    function reduireImage(im) {
+      const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.85);   // erreur si le site interdit la copie de l'image
+    }
+    // l'image d'origine reste dans le fichier : on pose la photo cadrée par défaut, puis on ouvre le cadrage
+    function poserOriginal(orig) {
+      const o = new Image();
+      o.onload = () => {
+        const k = clePour(orig);
+        if (!PHOTOS[k]) PHOTOS[k] = { orig, vue: dessinerCadre(o, CADRE_DEFAUT, 360).toDataURL('image/jpeg', 0.88), cadre: [CADRE_DEFAUT.z, CADRE_DEFAUT.x, CADRE_DEFAUT.y].join(',') };
+        choisirPhoto(k);
+        ouvrirCadrage();
+      };
+      o.src = orig;
+    }
+    // photo qui ne se charge pas (lien expiré, site qui bloque, pas d'Internet) : on l'enlève de l'affichage et de l'impression
+    document.addEventListener('error', e => { const i = e.target; if (i && i.classList && i.classList.contains('cv-photo') && i.getAttribute('src') && !i.classList.contains('photo-cassee')) { i.classList.add('photo-cassee'); appliquerTheme(); } }, true);
+    document.addEventListener('load', e => { const i = e.target; if (i && i.classList && i.classList.contains('photo-cassee')) { i.classList.remove('photo-cassee'); appliquerTheme(); } }, true);
+    // image carrée n x n : la partie choisie de l'image d'origine (zoom z, position x et y en %)
+    function dessinerCadre(im, c, n, cv) {
+      const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h) / c.z;
+      cv = cv || document.createElement('canvas'); cv.width = cv.height = n;
+      cv.getContext('2d').drawImage(im, (w - s) * c.x / 100, (h - s) * c.y / 100, s, s, 0, 0, n, n);
+      return cv;
+    }
+    async function ouvrirCadrage() {
+      const imgs = photosCadre().filter(i => i.getAttribute('src'));
+      if (!imgs.length) { signaler('Ajoutez d\'abord une photo avec le bouton « Fichier ».'); return; }
+      rangerPhotos();
+      const cle = imgs[0].dataset.photo, fiche = PHOTOS[cle];
+      const src = fiche ? fiche.orig : imgs[0].getAttribute('src');
+      const im = new Image();
+      if (!/^data:/.test(src)) im.crossOrigin = 'anonymous';
+      try { await new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; im.src = src; }); dessinerCadre(im, CADRE_DEFAUT, 4).toDataURL(); }
+      catch (e) { signaler('Cette image en ligne ne peut pas être cadrée ici : enregistrez-la sur l\'ordinateur, puis choisissez-la avec « Fichier ».'); return; }
+      const depart = () => Object.assign({}, CADRE_DEFAUT);
+      let c = lireCadre(imgs[0]);
+      $('fenCadre')?.remove();
+      const rond = themeDe(profilActif()).photoForme !== 'carre';
+      const reglage = (id, nom, min, max) => '<label class="cadre-reglage"><span>' + nom + '</span><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="1"><b id="' + id + 'Val" class="text-right text-slate-700"></b></label>';
+      const f = document.createElement('div'); f.id = 'fenCadre';
+      f.className = 'no-print fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center fen-fond';
+      f.innerHTML = '<div class="bg-white rounded-xl shadow-2xl w-[420px] max-w-[95vw] p-6 fen-boite">'
+        + '<div class="flex items-center justify-between mb-3 fen-tete"><h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-crop-simple text-violet-600 mr-1.5"></i>Cadrer la photo</h2>'
+        + '<button type="button" class="fen-fermer" title="Fermer (Échap)" onclick="$(\'fenCadre\').remove()"><i class="fa-solid fa-xmark"></i></button></div>'
+        + '<p class="text-[12.5px] text-slate-500 mb-4">Faites glisser la photo avec la souris ou le doigt, ou réglez les curseurs. Le ' + (rond ? 'rond' : 'carré') + ' montre ce qui apparaîtra sur le CV.</p>'
+        + '<div class="cadre-zone" style="border-radius:' + (rond ? '50%' : '12.5%') + '"><canvas></canvas></div>'
+        + reglage('cadreZ', '<i class="fa-solid fa-magnifying-glass-plus w-4"></i> Zoom', 100, 300)
+        + reglage('cadreX', '<i class="fa-solid fa-arrows-left-right w-4"></i> Gauche, droite', 0, 100)
+        + reglage('cadreY', '<i class="fa-solid fa-arrows-up-down w-4"></i> Haut, bas', 0, 100)
+        + '<div class="flex flex-wrap items-center justify-end gap-2 mt-4">'
+        + '<button type="button" id="cadreRecentrer" class="btn-sec whitespace-nowrap mr-auto"><i class="fa-solid fa-rotate-left"></i> Recentrer</button>'
+        + '<button type="button" class="btn-sec whitespace-nowrap" onclick="$(\'fenCadre\').remove()">Annuler</button>'
+        + '<button type="button" id="cadreOk" class="tb-btn bg-violet-600 hover:bg-violet-500 text-white whitespace-nowrap"><i class="fa-solid fa-check"></i> Valider</button></div></div>';
+      document.body.appendChild(f);
+      const cv = f.querySelector('canvas'), zone = f.querySelector('.cadre-zone');
+      const montrer = () => {
+        c.z = Math.min(3, Math.max(1, c.z)); c.x = Math.min(100, Math.max(0, c.x)); c.y = Math.min(100, Math.max(0, c.y));
+        dessinerCadre(im, c, 480, cv);
+        $('cadreZ').value = Math.round(c.z * 100); $('cadreX').value = Math.round(c.x); $('cadreY').value = Math.round(c.y);
+        $('cadreZVal').textContent = Math.round(c.z * 100) + ' %'; $('cadreXVal').textContent = Math.round(c.x); $('cadreYVal').textContent = Math.round(c.y);
+      };
+      $('cadreZ').oninput = e => { c.z = e.target.value / 100; montrer(); };
+      $('cadreX').oninput = e => { c.x = +e.target.value; montrer(); };
+      $('cadreY').oninput = e => { c.y = +e.target.value; montrer(); };
+      $('cadreRecentrer').onclick = () => { c = depart(); montrer(); };
+      // glisser la photo : elle suit la souris ou le doigt
+      let dep = null;
+      zone.onpointerdown = e => { dep = { x: e.clientX, y: e.clientY, c: Object.assign({}, c) }; try { zone.setPointerCapture(e.pointerId); } catch (er) {} zone.classList.add('glisse'); e.preventDefault(); };
+      zone.onpointermove = e => {
+        if (!dep) return;
+        const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h) / dep.c.z, k = s / zone.clientWidth;   // pixels de l'image par pixel affiché
+        if (w - s > 0.5) c.x = dep.c.x - (e.clientX - dep.x) * k / (w - s) * 100;
+        if (h - s > 0.5) c.y = dep.c.y - (e.clientY - dep.y) * k / (h - s) * 100;
+        montrer();
+      };
+      zone.onpointerup = zone.onpointercancel = () => { dep = null; zone.classList.remove('glisse'); };
+      zone.onwheel = e => { e.preventDefault(); c.z += e.deltaY < 0 ? 0.05 : -0.05; montrer(); };
+      $('cadreOk').onclick = () => {
+        memoriser();
+        const url = dessinerCadre(im, c, 360).toDataURL('image/jpeg', 0.88);
+        const cadre = [c.z, c.x, c.y].map(v => Math.round(v * 100) / 100).join(',');
+        (cle ? [...document.querySelectorAll('#cvContent .cv-photo')].filter(i => i.dataset.photo === cle) : imgs).forEach(i => { i.src = url; i.dataset.cadre = cadre; });
+        if (fiche) { fiche.vue = url; fiche.cadre = cadre; }
+        const autres = autresCV(cle);
+        f.remove();
+        if (typeof memoireAuto === 'function') memoireAuto();
+        majPhotos();
+        signaler('Photo recadrée' + (autres.length ? ', aussi sur ' + autres.map(n => '« ' + n + ' »').join(', ') : '') + ' · Ctrl+Z pour annuler');
+      };
+      montrer();
+    }
+    /* ----- « Vos photos » : chaque photo est gardée une fois et peut servir dans plusieurs CV ----- */
+    function clePour(orig) { return Object.keys(PHOTOS).find(k => PHOTOS[k].orig === orig) || 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    // range chaque photo du CV dans « Vos photos », y compris celles posées avant cette version
+    function rangerPhotos() {
+      document.querySelectorAll('#cvContent .cv-photo').forEach(i => {
+        const src = i.getAttribute('src');
+        if (!src) { delete i.dataset.photo; delete i.dataset.orig; delete i.dataset.cadre; return; }
+        let k = i.dataset.photo;
+        if (!k || !PHOTOS[k]) {
+          const orig = i.dataset.orig || src;
+          if (orig === src) i.dataset.cadre = '1,50,50';   // pas d'image d'origine : on cadre la photo telle qu'elle est
+          k = k || clePour(orig);
+          if (!PHOTOS[k]) PHOTOS[k] = { orig, vue: src, cadre: i.dataset.cadre || '1,50,25' };
+          i.dataset.photo = k;
+        }
+        delete i.dataset.orig;
+        if (!i.dataset.cadre) i.dataset.cadre = PHOTOS[k].cadre;
+        PHOTOS[k].vue = src; PHOTOS[k].cadre = i.dataset.cadre;
+      });
+    }
+    // ce qui part dans le fichier et la mémoire du navigateur : les photos de la liste et celles des CV
+    function photosAGarder() {
+      rangerPhotos();
+      const vues = new Set([...document.querySelectorAll('#cvContent .cv-photo')].map(i => i.dataset.photo).filter(Boolean));
+      const r = {};
+      Object.keys(PHOTOS).forEach(k => { if (vues.has(k) || !PHOTOS_OTEES.has(k)) r[k] = PHOTOS[k]; });
+      return r;
+    }
+    // chaque emplacement de photo et les profils qui le montrent (des profils peuvent partager une colonne)
+    function placesPhoto() {
+      return [...document.querySelectorAll('#cvContent .cv-photo')].map(img => {
+        let profs = PROFILS.slice();
+        for (let a = img.parentElement; a && a.id !== 'cvContent'; a = a.parentElement) { const ids = idsDe(a); if (ids) profs = profs.filter(p => ids.includes(p.id)); }
+        return { img, profs };
+      }).filter(x => x.profs.length);
+    }
+    // les autres CV qui affichent cette photo
+    function autresCV(cle) {
+      const ici = profilActif().id;
+      return [...new Set(placesPhoto().filter(p => cle && p.img.dataset.photo === cle && p.img.getAttribute('src')).flatMap(p => p.profs.filter(x => x.id !== ici && themeDe(x).photo).map(x => x.label)))];
+    }
+    let signaturePhotos = '';
+    function majPhotos() {
+      const liste = $('photosListe');
+      if (!liste) return;
+      rangerPhotos();
+      const ici = photosIci().filter(i => i.getAttribute('src'));
+      const cleIci = ici.length ? ici[0].dataset.photo : '';
+      const places = placesPhoto();
+      const commun = places.filter(p => photosIci().includes(p.img)).flatMap(p => p.profs).filter(x => x.id !== profilActif().id).map(x => x.label);
+      $('photoCommune').textContent = commun.length ? 'même colonne, donc même photo que : ' + commun.join(', ') : '';
+      const ou = k => [...new Set(places.filter(p => p.img.dataset.photo === k && p.img.getAttribute('src')).flatMap(p => p.profs.map(x => x.label)))];
+      const utilisees = new Set(places.map(p => p.img.getAttribute('src') && p.img.dataset.photo).filter(Boolean));
+      const cles = Object.keys(PHOTOS).filter(k => utilisees.has(k) || !PHOTOS_OTEES.has(k));
+      const sig = cles.map(k => k + ':' + PHOTOS[k].vue.length + PHOTOS[k].vue.slice(-32) + ':' + ou(k).join('|')).join(',') + '#' + cleIci;
+      if (sig === signaturePhotos) return;
+      signaturePhotos = sig;
+      liste.innerHTML = cles.length ? cles.map(k => {
+        const o = ou(k);
+        const titre = (k === cleIci ? 'Photo de ce CV' : 'Mettre cette photo sur ce CV') + '\n' + (o.length ? 'Utilisée dans : ' + o.join(', ') : 'Utilisée dans aucun CV');
+        return '<span class="photo-vign-bloc"><button type="button" class="photo-vign' + (k === cleIci ? ' choisie' : '') + '" data-cle="' + ec(k) + '" onclick="choisirPhoto(this.dataset.cle)" title="' + ec(titre) + '"><img alt="" src="' + ec(PHOTOS[k].vue) + '"></button>'
+          + '<button type="button" class="photo-vign-x" data-cle="' + ec(k) + '" onclick="supprimerPhoto(this.dataset.cle)" title="Supprimer cette photo de la liste"><i class="fa-solid fa-xmark"></i></button></span>';
+      }).join('') : '<span class="text-slate-400">aucune pour l\'instant</span>';
+    }
+    document.addEventListener('error', e => { const b = e.target && e.target.closest && e.target.closest('.photo-vign'); if (b) b.classList.add('cassee'); }, true);
+    // un clic sur une vignette : ce CV prend cette photo, avec son cadrage
+    function choisirPhoto(k) {
+      const e = PHOTOS[k], imgs = photosIci();
+      if (!e || !imgs.length) return;
+      const ref = [...document.querySelectorAll('#cvContent .cv-photo')].find(i => i.dataset.photo === k && i.getAttribute('src'));
+      memoriser();
+      imgs.forEach(i => { i.classList.remove('photo-cassee'); i.src = ref ? ref.getAttribute('src') : e.vue; i.dataset.photo = k; i.dataset.cadre = ref ? ref.dataset.cadre : e.cadre; });
+      PHOTOS_OTEES.delete(k);
       majTheme('photo', true);
+    }
+    async function supprimerPhoto(k) {
+      const lieux = placesPhoto().filter(p => p.img.dataset.photo === k && p.img.getAttribute('src'));
+      const noms = [...new Set(lieux.flatMap(p => p.profs.map(x => x.label)))];
+      if (!(await boite({ texte: 'Supprimer cette photo de « Vos photos » ?' + (noms.length ? '\nElle sera aussi retirée de : ' + noms.join(', ') + '.' : '') + '\n\n(Ctrl+Z pour revenir en arrière)', ok: 'Supprimer', danger: true }))) return;
+      memoriser();
+      lieux.forEach(p => {
+        p.profs.forEach(x => x.theme = Object.assign(themeDe(x), { photo: false }));
+        p.img.removeAttribute('src'); p.img.classList.remove('photo-cassee'); delete p.img.dataset.photo; delete p.img.dataset.cadre;
+      });
+      PHOTOS_OTEES.add(k);
+      appliquerTheme();
+      memoireAuto();
+      signaler('Photo supprimée · Ctrl+Z pour annuler');
+    }
+    // fenêtre « Mettre sur d'autres CV » : on coche les CV qui prennent la photo de ce CV
+    function ouvrirPhotoCV() {
+      const ici = photosIci().find(i => i.getAttribute('src'));
+      if (!ici) { signaler('Choisissez d\'abord une photo pour ce CV.'); return; }
+      rangerPhotos();
+      const k = ici.dataset.photo, moi = profilActif().id, ma = photosIci();
+      const lignes = placesPhoto().map(p => {
+        const profs = p.profs.filter(x => x.id !== moi);
+        if (!profs.length) return null;
+        const src = p.img.getAttribute('src'), meme = !!src && p.img.dataset.photo === k, tous = profs.every(x => themeDe(x).photo), col = ma.includes(p.img);
+        let etat, fait = false;
+        if (meme && tous) { etat = (col ? 'même colonne que ce CV : ' : '') + 'affiche déjà cette photo'; fait = true; }
+        else if (meme) etat = (col ? 'même colonne que ce CV : ' : '') + 'a cette photo, mais ne l\'affiche pas';
+        else if (src) etat = 'a une autre photo, qui sera remplacée';
+        else etat = 'sans photo';
+        return { p, profs, etat, fait, meme };
+      }).filter(Boolean);
+      if (!lignes.length) { signaler('Vous n\'avez pas d\'autre CV : créez-en un avec l\'Assistant IA ou le bouton +.'); return; }
+      $('fenPhotoCV')?.remove();
+      const f = document.createElement('div'); f.id = 'fenPhotoCV';
+      f.className = 'no-print fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center fen-fond';
+      f.innerHTML = '<div class="bg-white rounded-xl shadow-2xl w-[480px] max-w-[95vw] p-6 fen-boite">'
+        + '<div class="flex items-center justify-between mb-3 fen-tete"><h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-images text-violet-600 mr-1.5"></i>Mettre la photo sur d\'autres CV</h2>'
+        + '<button type="button" class="fen-fermer" title="Fermer (Échap)" onclick="$(\'fenPhotoCV\').remove()"><i class="fa-solid fa-xmark"></i></button></div>'
+        + '<div class="flex items-center gap-3 mb-4"><img class="photo-apercu" alt="" src="' + ec(ici.getAttribute('src')) + '">'
+        + '<p class="text-[12.5px] text-slate-500">Cochez les CV qui doivent avoir cette photo : elle y sera mise et affichée, avec le même cadrage.</p></div>'
+        + '<div class="flex flex-col gap-1.5">' + lignes.map((l, n) => '<label class="photo-ligne' + (l.fait ? ' fait' : '') + '"><input type="checkbox" data-n="' + n + '"' + (l.fait ? ' checked disabled' : '') + '>'
+          + (l.p.img.getAttribute('src') ? '<img alt="" src="' + ec(l.p.img.getAttribute('src')) + '">' : '<span class="photo-vide"><i class="fa-solid fa-user"></i></span>')
+          + '<span class="min-w-0"><b class="block text-slate-800 leading-snug">' + ec(l.profs.map(x => x.label).join(' · ')) + '</b><span class="text-[11.5px] text-slate-500">' + ec(l.etat) + '</span></span></label>').join('') + '</div>'
+        + '<div class="flex flex-wrap items-center justify-end gap-2 mt-4">'
+        + '<button type="button" id="photoCVTous" class="btn-sec whitespace-nowrap mr-auto"><i class="fa-solid fa-check-double"></i> Tout cocher</button>'
+        + '<button type="button" class="btn-sec whitespace-nowrap" onclick="$(\'fenPhotoCV\').remove()">Annuler</button>'
+        + '<button type="button" id="photoCVOk" class="tb-btn bg-violet-600 hover:bg-violet-500 text-white whitespace-nowrap"><i class="fa-solid fa-check"></i> Valider</button></div></div>';
+      document.body.appendChild(f);
+      const cases = [...f.querySelectorAll('input[data-n]')];
+      $('photoCVTous').onclick = () => cases.forEach(c => { if (!c.disabled) c.checked = true; });
+      $('photoCVOk').onclick = () => {
+        const choix = cases.filter(c => c.checked && !c.disabled).map(c => lignes[+c.dataset.n]);
+        f.remove();
+        if (!choix.length) { signaler('Aucun CV coché : rien n\'a changé.'); return; }
+        memoriser();
+        choix.forEach(l => {
+          if (!l.meme) { l.p.img.classList.remove('photo-cassee'); l.p.img.src = ici.getAttribute('src'); l.p.img.dataset.photo = k; l.p.img.dataset.cadre = ici.dataset.cadre || ''; }
+          l.profs.forEach(x => x.theme = Object.assign(themeDe(x), { photo: true }));
+        });
+        appliquerTheme();
+        memoireAuto();
+        const noms = choix.flatMap(l => l.profs.map(x => x.label));
+        signaler('Photo mise sur ' + (noms.length > 1 ? noms.length + ' CV' : '« ' + noms[0] + ' »') + ' · Ctrl+Z pour annuler');
+      };
     }
     function photoFichier(input) {
       const f = input.files[0];
@@ -1772,25 +2071,38 @@
       lecteur.onload = () => {
         const im = new Image();
         im.onload = () => {
-          const n = 320, s = Math.min(im.width, im.height);
-          const sx = (im.width - s) / 2, sy = (im.height - s) * 0.25;   // un peu vers le haut : on garde le visage
-          const c = document.createElement('canvas'); c.width = c.height = n;
-          c.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, n, n);
-          poserPhoto(c.toDataURL('image/jpeg', 0.85));
+          poserOriginal(reduireImage(im));
         };
+        im.onerror = () => boite({ seulOk: true, ok: 'Compris', texte: "Ce navigateur ne sait pas lire ce fichier comme une image.\n\n"
+          + "C'est souvent une photo d'iPhone au format HEIC ouverte sur un ordinateur. Ouvrez-la avec la visionneuse de photos et enregistrez-la en JPEG, "
+          + "ou choisissez-la directement depuis le téléphone, puis réessayez." });
         im.src = lecteur.result;
       };
       lecteur.readAsDataURL(f);
     }
     async function photoLien() {
       const u = await boite({ texte: "Adresse (lien) de l'image :", saisie: '', ok: 'Utiliser' });
-      if (u && u.trim()) poserPhoto(u.trim());
+      if (!u || !u.trim()) return;
+      const src = u.trim();
+      const charger = cors => new Promise((ok, ko) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = ko; im.src = src; });
+      try { poserOriginal(reduireImage(await charger(true))); return; } catch (e) {}   // le site permet de copier l'image : elle est intégrée au fichier
+      try { await charger(false); } catch (e) { signaler('Aucune image à cette adresse : vérifiez le lien, ou utilisez « Fichier ».'); return; }
+      const k = clePour(src);
+      if (!PHOTOS[k]) PHOTOS[k] = { orig: src, vue: src, cadre: '1,50,50' };
+      choisirPhoto(k);
+      boite({ seulOk: true, ok: 'Compris', texte: "Ce site ne permet pas de copier l'image dans votre CV : elle reste un simple lien.\n\n"
+        + "Elle peut ne plus s'afficher plus tard (lien expiré, site qui la bloque, ordinateur sans Internet) et elle ne peut pas être cadrée. "
+        + "Si elle ne s'affiche plus, le CV s'imprime simplement sans photo.\n\n"
+        + "Pour un CV fiable : enregistrez l'image sur l'ordinateur ou le téléphone, puis choisissez-la avec « Fichier »." });
     }
     function photoRetirer() {
+      const imgs = photosIci().filter(i => i.getAttribute('src'));
+      if (!imgs.length) { signaler('Ce CV n\'a pas de photo.'); return; }
       memoriser();
-      photosIci().forEach(i => i.removeAttribute('src'));
-      profilActif().theme = Object.assign(themeDe(profilActif()), { photo: false });
+      placesPhoto().filter(p => imgs.includes(p.img)).forEach(p => p.profs.forEach(x => x.theme = Object.assign(themeDe(x), { photo: false })));
+      imgs.forEach(i => { i.removeAttribute('src'); i.classList.remove('photo-cassee'); delete i.dataset.photo; delete i.dataset.orig; delete i.dataset.cadre; });
       appliquerTheme();
+      signaler('Photo retirée de ce CV : elle reste dans « Vos photos » · Ctrl+Z pour annuler');
     }
 
     /* ----- Barre repliable : garde l'essentiel pour travailler tranquillement ----- */
@@ -2481,11 +2793,15 @@
       $('overflowWarning').classList.remove('show');
       document.getElementById('cvToast')?.remove();
       document.getElementById('fenReserve')?.remove();
+      document.getElementById('fenCadre')?.remove();
+      document.getElementById('fenPhotoCV')?.remove();
       document.getElementById('boite')?.remove();
       $('menuSauve').classList.add('hidden');
       $('fenIA').classList.add('hidden');
       document.querySelectorAll('.flash-propre').forEach(el => el.classList.remove('flash-propre'));
       $('cvProfils').textContent = '\n' + JSON.stringify(PROFILS, null, 2).replace(/</g, '\\u003c') + '\n  ';
+      if ($('cvPhotos')) $('cvPhotos').textContent = JSON.stringify(photosAGarder()).replace(/</g, '\\u003c');
+      $('photosListe').innerHTML = ''; signaturePhotos = '';   // les vignettes ne vont pas dans le fichier
 
       const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
@@ -2495,6 +2811,7 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      majPhotos();
       checkOverflow();
     }
 
