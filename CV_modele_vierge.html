@@ -69,6 +69,8 @@
         margin: 0 !important;
         padding: 0 !important;
         overflow: hidden;
+        /* Firefox : la hauteur mini « tout l'écran » (min-h-screen) dépassait la feuille et ajoutait une 2e page blanche */
+        min-height: 0 !important;
       }
       .no-print {
         display: none !important;
@@ -101,21 +103,64 @@
     }
 
     .tb-mini {
-      border: 1px solid #cbd5e1; border-radius: 6px; padding: 1px 7px; background: #fff;
-      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 11px; background: #fff; font-weight: 600; font-size: 12.5px;
+      display: inline-flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box;
     }
+    /* Tous les boutons d'action ont la même hauteur que ceux de la barre du haut */
+    .tb-btn, .btn-sec, .eh-gros, .btn-liste, .b-non, .b-ok { height: 32px; box-sizing: border-box; }
+    .btn-liste, .b-non, .b-ok { display: inline-flex; align-items: center; gap: 6px; }
     .tb-mini:hover { background: #f1f5f9; }
     .barre-repliee .repliable { display: none !important; }
+    /* Aide du mode Modifier : trois petites cartes */
+    /* Bouton secondaire : jamais de texte souligné cliquable, toujours un vrai bouton */
+    .btn-sec { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
+      color: #334155; font-weight: 600; font-size: 12.5px; white-space: nowrap; box-shadow: 0 1px 2px rgba(15,23,42,.06); transition: background-color .15s, border-color .15s; }
+    .btn-sec:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
+    .eh-carte { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 5px 9px; }
+    .eh-titre { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; margin-right: 2px; }
+    .eh-puce { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0; color: #334155; white-space: nowrap; }
+    .eh-ajout { display: flex; flex-direction: column; gap: 6px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 8px 10px; }
+    .eh-ligne { display: flex; align-items: center; gap: 12px; }
+    .eh-ligne p { flex: 1; min-width: 0; color: #334155; line-height: 1.35; }
+    .eh-gros { flex: 0 0 240px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+    .eh-case { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #475569; cursor: pointer; }
+    /* Téléphone : barre sur plusieurs lignes, boutons en pleine largeur, explications dessous */
+    @media (max-width: 640px) {
+      .tb-rangee { flex-wrap: wrap !important; white-space: normal !important; }
+      /* la liste des profils rétrécit si un nom est long : les boutons + / renommer / supprimer restent dans l'écran */
+      .tb-rangee > div:first-child { min-width: 0; max-width: 100%; }
+      #profilSelect { min-width: 0; flex: 1 1 auto; }
+      body > .sticky { position: static !important; }   /* la barre défile avec la page : le CV garde tout l'écran */
+      .tb-rangee .tb-btn { padding: 6px 10px; }
+      .res-ligne { flex-wrap: wrap !important; }
+      .res-ligne > .w-\[165px\] { width: 100% !important; flex-direction: row !important; }
+      .res-ligne > .w-\[165px\] > button { flex: 1; justify-content: center; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+      .eh-ligne { flex-direction: column; align-items: stretch; gap: 4px; }
+      .eh-gros { flex-basis: auto; width: 100%; }
+      .eh-puce { white-space: normal; }
+    }
 
     /* Photo (facultative) au-dessus du nom */
     .cv-nom { padding-top: 12px; }
     .cv-photo {
-      display: none; width: 88px; height: 88px; border-radius: 9999px; object-fit: cover;
+      display: none; width: 112px; height: 112px; border-radius: 9999px; object-fit: cover;
       border: 3px solid rgba(255,255,255,.85); margin: 0 auto 6px; box-shadow: 0 2px 6px rgba(0,0,0,.25);
     }
     #cvContent.photo-on .cv-photo { display: block; }
     #cvContent.langues-liste .cv-langues { flex-direction: column; align-items: flex-start; }
     #cvContent.photo-on .cv-nom { padding-top: 0; }
+    /* Avec photo, l'en-tête est plus haut : la diagonale garde la même pente (34 px) et le même espace sous le texte
+       que sans photo (61 px à gauche, 27 px à droite), au lieu de remonter sur le sous-titre */
+    #cvContent.photo-on .slanted-divider { padding-top: 16px !important; padding-bottom: 61px !important;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), 0 100%); }
+    #cvContent.photo-on .cv-photo { margin-bottom: 6px; }
+    #cvContent.photo-carre .cv-photo { border-radius: 14px; }   /* carrée, coins arrondis */
+    #cvContent.photo-sans-bord .cv-photo { border: 0; }
+    /* « Ajouter un bloc existant » : l'expérience d'en-tête (encadrée, point de couleur) se repère comme dans le CV */
+    .res-entete { position: relative; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px 5px 21px; }
+    .res-entete::before { content: ''; position: absolute; left: 8px; top: 11px; width: 8px; height: 8px; border-radius: 9999px; background: var(--acc, #b8513b); }
+    .chip-entete { display: inline-flex; align-items: center; height: 17px; padding: 0 7px; margin-right: 6px; border-radius: 9999px; vertical-align: 1px;
+      background: var(--acc, #b8513b); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 
     /* Formulaire de l'assistant IA */
     .fl { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 600; color: #334155; }
@@ -140,11 +185,39 @@
 
     /* Mode édition : boutons Dupliquer / Supprimer sur chaque bloc */
     [data-item] { position: relative; }
-    .item-tools {
-      position: absolute; top: -9px; right: -6px; z-index: 40;
-      display: none; gap: 3px;
-    }
-    .edit-active [data-item]:hover > .item-tools { display: flex; }
+    /* Outils d'un bloc : rangés dans le bloc, affichés dans la carte #outilsBloc à droite de la page (en bas de l'écran sur téléphone) */
+    .item-tools { display: none; gap: 4px; }
+    #outilsBloc { position: fixed; z-index: 55; display: none; flex-direction: column; gap: 6px; background: #fff; border: 1px solid #cbd5e1;
+      border-radius: 10px; padding: 7px 8px; box-shadow: 0 6px 18px rgba(15,23,42,.18); font: 700 10px Inter, sans-serif; color: #64748b;
+      text-transform: uppercase; letter-spacing: .05em; }
+    #outilsBloc.show { display: flex; }
+    #outilsBloc .ob-ligne { display: flex; flex-direction: column; gap: 4px; }
+    #outilsBloc .item-tools { display: flex; }
+    #outilsBloc .item-tools button { width: 28px !important; height: 28px !important; font-size: 12px !important; }
+    #outilsBloc.bas { left: 50% !important; top: auto !important; bottom: 10px; transform: translateX(-50%); flex-direction: row; gap: 12px; max-width: 96vw; }
+    #outilsBloc.bas .item-tools button { width: 38px !important; height: 38px !important; font-size: 15px !important; }
+    #outilsBloc::before { content: ''; position: absolute; top: 12px; width: 11px; height: 11px; background: #fff; border: 1px solid #cbd5e1; transform: rotate(45deg); }
+    #outilsBloc.cote-d::before { left: -7px; border-top: 0; border-right: 0; }
+    #outilsBloc.cote-g::before { right: -7px; border-left: 0; border-bottom: 0; }
+    #outilsBloc.bas::before { display: none; }
+    #outilsBloc .item-tools.empile { flex-direction: column; align-items: stretch; }
+    #outilsBloc .item-tools button.txt, #outilsBloc.bas .item-tools button.txt { width: auto !important; padding: 0 12px; gap: 6px; justify-content: flex-start;
+      font-size: 12px !important; font-weight: 600; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+    .item-tools .t-lier { background: #2563eb; }
+    .item-tools .t-haut, .item-tools .t-bas { background: #475569; }
+    .item-tools .t-glisser { background: #475569; cursor: grab; touch-action: none; }
+    body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user-select: none; }
+    body.glisse-en-cours #outilsBloc { opacity: .3; pointer-events: none; }
+    .en-glisse { opacity: .45; outline: 2px dashed #2563eb; outline-offset: 2px; }
+    #repereDepot { position: fixed; z-index: 70; display: none; background: #2563eb; border-radius: 3px; pointer-events: none; box-shadow: 0 0 0 3px rgba(37,99,235,.25); }
+    #etiquetteGlisse { position: fixed; z-index: 71; pointer-events: none; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      background: #1e3a8a; color: #fff; font: 600 11.5px Inter, sans-serif; padding: 4px 9px; border-radius: 7px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+    #outilsBloc.bas { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
+    .item-tools .t-copie { background: #fff; color: #334155 !important; border: 1px solid #94a3b8; box-shadow: none !important; }
+    #cadreBloc { position: fixed; z-index: 45; pointer-events: none; display: none; border: 2px solid #2563eb; border-radius: 6px; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+    #cadreBloc.show { display: block; }
+    #survolBloc { position: fixed; z-index: 44; pointer-events: none; display: none; border: 1.5px dashed rgba(37,99,235,.5); border-radius: 6px; }
+    #survolBloc.show { display: block; }
     .edit-active .ico-choix { cursor: pointer; border-radius: 3px; outline: 1px dashed rgba(148,163,184,.7); outline-offset: 2px; }
     .edit-active .ico-choix:hover { outline-color: #fff; }
     .item-tools button {
@@ -160,6 +233,14 @@
       background: #1e3a8a; color: #fff; font: 600 13px Inter, sans-serif; padding: 10px 16px; border-radius: 10px;
       box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 100; transition: opacity .25s, transform .25s; max-width: 90vw; }
     #cvToast.show { opacity: 1; transform: translate(-50%, 0); }
+    /* Fenêtres (Ajouter un bloc, Assistant IA…) : toujours entières, au milieu de l'écran ; c'est leur contenu qui défile,
+       le titre et la croix restent en haut */
+    .fen-fond { align-items: center !important; justify-content: center !important; padding: 16px !important; overflow: hidden !important; }
+    .fen-boite { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto !important; overscroll-behavior: contain; padding-top: 0 !important; }
+    .fen-tete { position: sticky; top: 0; z-index: 5; background: #fff; margin: 0 -24px 12px !important; padding: 16px 24px 10px; border-bottom: 1px solid #e2e8f0; }
+    .fen-fermer { flex: none; width: 34px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 19px; color: #64748b; border: 1px solid #e2e8f0; background: #fff; }
+    .fen-fermer:hover { background: #f1f5f9; color: #0f172a; }
     .item-tools .t-hide { background: #64748b; }
     .item-tools .t-show { background: #2563eb; }
     .item-tools .t-del { background: #b8513b; }
@@ -169,6 +250,16 @@
     /* « Voir les blocs masqués » en mode édition : blocs des autres profils en transparence */
     .profil-ghost { opacity: .35; outline: 1px dashed #94a3b8; outline-offset: 1px; }
     @media print { .profil-ghost { display: none !important; } }
+    /* Blocs d'un autre CV, montrés en grisé dans la rubrique où ils arriveraient (aperçu, jamais enregistré) */
+    .fantome-ext { position: relative; opacity: .35; outline: 1px dashed #94a3b8; outline-offset: 1px; cursor: pointer; }
+    @media print { .fantome-ext, .fantome-cadre { display: none !important; } }
+    /* rubrique (ou liste) qui n'existe pas encore dans ce profil : montrée en pointillés avec ses blocs en grisé */
+    .fantome-cadre { outline: 1px dashed #cbd5e1; outline-offset: 2px; border-radius: 4px; }
+    .fantome-cadre > h3 { opacity: .35; }
+    /* mesure de la page (dépassement A4) sans les blocs en grisé, comme à l'impression */
+    body.mesure .profil-ghost, body.mesure .fantome-ext, body.mesure .fantome-cadre { display: none !important; }
+    /* blocs en grisé : la page s'allonge pour qu'on les voie tous (l'alerte de dépassement A4, elle, est calculée sans eux) */
+    @media screen and (min-width: 768px) { body.voir-masques:not(.mesure) #cvContent { height: auto !important; } }
 
     /* Alerte de dépassement de la page A4 */
     #overflowWarning { display: none; }
@@ -184,7 +275,7 @@
 
   <!-- Barre d'actions (masquée à l'impression) -->
   <div class="no-print sticky top-0 bg-white/95 backdrop-blur border-b border-slate-300 z-50 px-4 py-2.5 shadow-md">
-    <div class="max-w-[1180px] mx-auto flex flex-nowrap items-center justify-center gap-2 whitespace-nowrap text-sm">
+    <div class="tb-rangee max-w-[1180px] mx-auto flex flex-nowrap items-center justify-center gap-2 whitespace-nowrap text-sm">
       <div class="flex items-center gap-1">
         <i class="fa-solid fa-user-tie text-[#b8513b] mr-1" title="Profil affiché"></i>
         <select id="profilSelect" onchange="applyProfil(this.value)" title="Profil affiché" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white max-w-[180px]"></select>
@@ -231,26 +322,44 @@
       <label class="flex items-center gap-1.5">Nom <select id="thFontName" onchange="majTheme('fontName', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"></select></label>
       <label class="flex items-center gap-1.5">Taille <input type="range" id="thZoom" min="80" max="115" step="1" oninput="majTheme('zoom', +this.value)"><span id="thZoomVal" class="w-9 text-right"></span></label>
       <label class="flex items-center gap-1.5">Langues <select id="thLangues" onchange="memoriser(); majTheme('langues', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"><option value="ligne">côte à côte</option><option value="liste">une par ligne</option></select></label>
-      <span class="flex items-center gap-1.5">Photo
+      <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1">Photo
         <label class="tb-mini cursor-pointer" title="Choisir une photo sur l'ordinateur : elle est intégrée au fichier"><i class="fa-solid fa-upload"></i> Fichier<input type="file" accept="image/*" class="hidden" onchange="photoFichier(this)"></label>
         <button type="button" class="tb-mini" onclick="photoLien()" title="Utiliser l'adresse d'une image en ligne"><i class="fa-solid fa-link"></i> Lien</button>
         <button type="button" class="tb-mini" onclick="photoRetirer()" title="Retirer la photo"><i class="fa-solid fa-trash-can"></i></button>
         <label class="flex items-center gap-1"><input type="checkbox" id="thPhoto" onchange="majTheme('photo', this.checked)"> l'afficher dans ce profil</label>
+        <label class="flex items-center gap-1">Forme <select id="thPhotoForme" onchange="memoriser(); majTheme('photoForme', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white"><option value="rond">ronde</option><option value="carre">carrée, coins arrondis</option></select></label>
+        <label class="flex items-center gap-1"><input type="checkbox" id="thPhotoBord" onchange="memoriser(); majTheme('photoBord', this.checked)"> bordure blanche</label>
       </span>
-      <button type="button" onclick="themePourTous()" class="underline hover:text-slate-900">Appliquer à tous les profils</button>
-      <button type="button" onclick="themeDefaut()" class="underline hover:text-slate-900">Par défaut</button>
+      <button type="button" onclick="themePourTous()" class="btn-sec"><i class="fa-solid fa-users"></i> Appliquer à tous les profils</button>
+      <button type="button" onclick="themeDefaut()" class="btn-sec"><i class="fa-solid fa-rotate-left"></i> Par défaut</button>
     </div>
 
-    <div class="repliable max-w-[1180px] mx-auto mt-2 text-[11px] text-slate-500 leading-relaxed" id="editHelp" style="display:none">
-      <b class="text-slate-700">Vos profils partagent les mêmes blocs</b> : une correction faite ici vaut pour tous les profils qui ont ce bloc. Cliquez sur un texte pour le modifier, survolez un bloc pour ses boutons :
-      <i class="fa-solid fa-clone"></i> dupliquer ·
-      <i class="fa-solid fa-code-branch text-blue-600"></i> le modifier pour ce profil seulement (une copie est créée) ·
-      <i class="fa-solid fa-eye-slash"></i> le retirer de ce profil (il reste dans les autres) ·
-      <i class="fa-solid fa-xmark text-red-600"></i> le supprimer partout. Dans Divers et Centres d'intérêt, <b>cliquez sur une icône</b> pour la changer.<br>
-      <span id="aideReserve">Pour remettre un bloc retiré, ou reprendre un bloc d'un autre profil :
-      <button type="button" onclick="ouvrirReserve()" class="mx-1 px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-semibold"><i class="fa-solid fa-plus"></i> Ajouter un bloc existant <span id="nbReserve"></span></button>
-      ou <label class="inline-flex items-center gap-1 font-semibold text-slate-600"><input type="checkbox" id="voirMasques" onchange="applyProfil(document.body.dataset.profilActif)"> les voir en grisé à leur place</label>, puis cliquer sur leur <i class="fa-solid fa-eye"></i>.</span>
-      Pensez à <b>Enregistrer</b> à la fin.
+    <div class="repliable max-w-[1180px] mx-auto mt-2 text-[12px] text-slate-600" id="editHelp" style="display:none">
+      <div class="flex flex-col gap-2">
+        <div id="aideReserve" class="eh-ajout">
+          <div class="eh-ligne">
+            <button type="button" onclick="ouvrirReserve()" class="eh-gros bg-blue-600 hover:bg-blue-500 text-white"><i class="fa-solid fa-plus"></i> Ajouter un bloc existant <span id="nbReserve"></span></button>
+            <p>Remettre un bloc retiré, ou reprendre un bloc d'un autre profil : en <b>bloc partagé</b> (une correction vaut partout) ou en <b>copie indépendante</b>.</p>
+          </div>
+          <label class="eh-case"><input type="checkbox" id="voirMasques" onchange="applyProfil(document.body.dataset.profilActif)"> <span>Voir en grisé les blocs absents de ce profil (retirés, ou venant d'un autre CV) : cliquez-en un pour l'ajouter</span></label>
+        </div>
+        <div class="flex flex-wrap items-stretch gap-2">
+          <div class="eh-carte">
+            <span class="eh-titre">Cliquez un bloc</span>
+            <span class="eh-puce" title="Cliquez (ou touchez) un bloc : ses boutons s'affichent à côté de la page, sans cacher le texte"><i class="fa-solid fa-clone text-emerald-600"></i> Dupliquer</span>
+            <span class="eh-puce" title="Flèches : le bloc change de place avec son voisin. Poignée : maintenez-la et amenez le bloc où vous voulez dans sa rubrique."><i class="fa-solid fa-grip-vertical text-slate-600"></i> Glisser, monter ou descendre</span>
+            <span class="eh-puce eh-multi" title="Ce profil reçoit sa propre version : vous la modifiez sans toucher aux autres"><i class="fa-solid fa-code-branch text-blue-600"></i> Copie indépendante</span>
+            <span class="eh-puce eh-multi" title="Le bloc disparaît de ce profil mais reste dans les autres"><i class="fa-solid fa-eye-slash text-slate-500"></i> Retirer de ce profil</span>
+            <span class="eh-puce" title="Le bloc est supprimé de tous les profils (Ctrl+Z pour annuler)"><i class="fa-solid fa-xmark text-red-600"></i> Supprimer partout</span>
+          </div>
+          <div class="eh-carte">
+            <span class="eh-titre">À savoir</span>
+            <span class="eh-puce eh-multi" title="Un bloc partagé est le même dans tous les profils qui l'ont"><i class="fa-solid fa-link text-blue-600"></i> Une correction vaut pour tous les profils du bloc</span>
+            <span class="eh-puce" title="Dans Divers et Centres d'intérêt"><i class="fa-solid fa-icons text-amber-600"></i> Toucher une icône pour la changer</span>
+            <span class="eh-puce font-semibold text-emerald-700"><i class="fa-solid fa-floppy-disk"></i> Enregistrer à la fin</span>
+          </div>
+        </div>
+      </div>
     </div>
     <div id="overflowWarning" class="max-w-[1180px] mx-auto mt-2 items-center gap-2 text-[12px] font-semibold text-[#b8513b]">
       <i class="fa-solid fa-triangle-exclamation"></i> Le contenu dépasse la page A4 : raccourcissez un texte, masquez un bloc ou baissez la taille (Apparence), sinon la fin sera coupée.
@@ -261,16 +370,29 @@
   <main id="cvContent" data-vierge="1" class="max-w-5xl mx-auto my-6 bg-white shadow-2xl rounded-xl overflow-hidden md:flex md:w-[210mm] md:h-[297mm] md:min-h-[297mm]"></main>
 
   <!-- ===== Fenêtre Assistant IA ===== -->
-  <div id="fenIA" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-start justify-center overflow-y-auto py-8" onclick="if(event.target===this)fermer('fenIA')">
-    <div class="bg-white rounded-xl shadow-2xl w-[860px] max-w-[95vw] p-6 text-sm text-slate-700">
-      <div class="flex items-center justify-between mb-1">
+  <div id="fenIA" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center fen-fond">
+    <div class="bg-white rounded-xl shadow-2xl w-[860px] max-w-[95vw] p-6 fen-boite text-sm text-slate-700">
+      <div class="flex items-center justify-between mb-1 fen-tete">
         <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i> Remplir le CV avec une IA</h2>
-        <button type="button" onclick="fermer('fenIA')" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="fermer('fenIA')" class="fen-fermer" title="Fermer (Échap)"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <p class="text-[12.5px] text-slate-500 mb-4">
         <b>1.</b> Remplissez ce formulaire, en vrac, sans soigner la forme. <b>2.</b> Copiez le prompt et collez-le dans l'IA de votre choix (ChatGPT, Claude, Le Chat, Copilot, Gemini…).
         <b>3.</b> Copiez sa réponse (en mode Précis, celle qui vient après vos réponses) et collez-la en bas : le CV se remplit. <b>4.</b> Relisez tout : l'IA peut se tromper, c'est vous qui signez.
       </p>
+
+      <div class="mb-4 border border-violet-200 bg-violet-50 rounded-lg p-3 text-[12.5px]">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-file-lines text-violet-600 text-lg mt-0.5"></i>
+          <p class="flex-1"><b>Vous avez déjà un CV (Word, PDF…) ?</b> Pas besoin de remplir le formulaire : téléchargez la consigne, puis dans l'IA, <b>joignez votre ancien CV</b> et collez le texte de la consigne (ou joignez les deux fichiers). Collez ensuite sa réponse en bas de cette fenêtre.
+            <span class="text-slate-500">Le poste visé, l'offre d'emploi et le mode Rapide ou Précis, plus bas, sont pris en compte si vous les remplissez.</span></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-2 sm:pl-8">
+          <button type="button" onclick="telechargerConsigneAncien()" class="tb-btn bg-violet-600 hover:bg-violet-500 text-white whitespace-nowrap"><i class="fa-solid fa-download"></i> Télécharger la consigne (.txt)</button>
+          <button type="button" onclick="copierConsigneAncien()" class="btn-sec whitespace-nowrap"><i class="fa-solid fa-copy"></i> Copier la consigne</button>
+          <span id="iaAncienOk" class="text-emerald-600 font-semibold"></span>
+        </div>
+      </div>
 
       <div class="grid grid-cols-2 gap-x-4 gap-y-2.5">
         <label class="fl">Prénom et NOM<input data-ia="nom" placeholder="Camille MARTIN"></label>
@@ -304,14 +426,14 @@
         <label class="flex items-start gap-2 border border-slate-300 rounded-lg p-2 cursor-pointer has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50"><input type="radio" name="iaMode" id="iaRapide" class="mt-0.5" checked>
           <span><b>Rapide</b> : l'IA donne le CV tout de suite. Elle complète ce qui manque avec ce qui est habituel pour ce métier : relisez tout.</span></label>
         <label class="flex items-start gap-2 border border-slate-300 rounded-lg p-2 cursor-pointer has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50"><input type="radio" name="iaMode" id="iaQuestions" class="mt-0.5">
-          <span><b>Précis</b> : l'IA vous pose d'abord quelques questions. Répondez-y dans l'IA, elle donne ensuite le CV.</span></label>
+          <span><b>Précis</b> : l'IA vous pose d'abord quelques questions (et vous demande l'offre d'emploi si vous ne l'avez pas collée). Répondez-y dans l'IA, elle donne ensuite le CV.</span></label>
       </div>
       <label class="flex items-center gap-2 mt-1 text-[12.5px]"><input type="checkbox" id="iaJoindre"> Joindre aussi le contenu actuel du CV, pour que l'IA l'améliore</label>
       <p class="text-[11.5px] text-amber-700 mt-1.5"><i class="fa-solid fa-shield-halved"></i> Ce texte part chez l'IA que vous utilisez : ne mettez ni numéro de sécurité sociale, ni adresse complète, ni données bancaires.</p>
 
-      <div class="flex items-center gap-3 mt-3">
-        <button type="button" onclick="copierPrompt()" class="tb-btn bg-violet-600 hover:bg-violet-500 text-white"><i class="fa-solid fa-copy"></i> Copier le prompt</button>
-        <button type="button" onclick="$('iaPrompt').classList.toggle('hidden')" class="text-[12.5px] underline text-slate-500">Voir le prompt</button>
+      <div class="flex flex-wrap items-center gap-2 mt-3">
+        <button type="button" onclick="copierPrompt()" class="tb-btn bg-violet-600 hover:bg-violet-500 text-white whitespace-nowrap"><i class="fa-solid fa-copy"></i> Copier le prompt</button>
+        <button type="button" onclick="$('iaPrompt').classList.toggle('hidden')" class="btn-sec whitespace-nowrap"><i class="fa-solid fa-eye"></i> Voir le prompt</button>
         <span id="iaCopie" class="text-emerald-600 font-semibold text-[12.5px]"></span>
       </div>
       <textarea id="iaPrompt" readonly rows="8" class="hidden w-full mt-2 border border-slate-300 rounded-lg p-2 text-[11.5px] font-mono"></textarea>
@@ -328,11 +450,11 @@
   </div>
 
   <!-- ===== Fenêtre Conseils ===== -->
-  <div id="fenConseils" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-start justify-center overflow-y-auto py-8" onclick="if(event.target===this)fermer('fenConseils')">
-    <div class="bg-white rounded-xl shadow-2xl w-[720px] max-w-[95vw] p-6 text-[13px] text-slate-700 leading-relaxed">
-      <div class="flex items-center justify-between mb-3">
+  <div id="fenConseils" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center fen-fond">
+    <div class="bg-white rounded-xl shadow-2xl w-[720px] max-w-[95vw] p-6 fen-boite text-[13px] text-slate-700 leading-relaxed">
+      <div class="flex items-center justify-between mb-3 fen-tete">
         <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-lightbulb text-amber-500"></i> Conseils pour un bon CV</h2>
-        <button type="button" onclick="fermer('fenConseils')" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="fermer('fenConseils')" class="fen-fermer" title="Fermer (Échap)"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <ul class="space-y-2 list-none">
         <li><b>Une page, un CV par candidature.</b> Adaptez le titre, l'accroche et l'ordre des expériences à chaque offre. Le bouton <i class="fa-solid fa-plus"></i> à côté du profil crée une copie à adapter, avec ses propres couleurs (celles de l'entreprise, par exemple).</li>
@@ -543,7 +665,7 @@
       f.style.cssText = 'position:fixed;width:330px;';
       f.innerHTML = '<input class="ci-q w-full border border-slate-300 rounded-lg px-2 py-1 mb-2" placeholder="Chercher : sport, enfants, musique…">'
         + '<div class="ci-sugg"></div><div class="ci-grille grid grid-cols-8 gap-1 max-h-[200px] overflow-y-auto" style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-height:200px;overflow-y:auto"></div>'
-        + '<div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-100"><button type="button" class="ci-auto underline hover:text-slate-900" title="L\'icône suivra de nouveau le texte">Automatique</button><span class="text-slate-400 text-[11px]">Entrée = 1re icône · Échap</span></div>';
+        + '<div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-100"><button type="button" class="ci-auto btn-sec" title="L\'icône suivra de nouveau le texte"><i class="fa-solid fa-wand-magic-sparkles"></i> Automatique</button><span class="text-slate-400 text-[11px]">Entrée = 1re icône · Échap</span></div>';
       const bouton = x => '<button type="button" data-ic="' + x.ic + '" title="' + ec(x.lib) + '" class="w-8 h-8 rounded-md hover:bg-slate-100 flex items-center justify-center' + (ico.classList.contains(x.ic) ? ' bg-blue-50 ring-1 ring-blue-400' : '') + '"><i class="fa-solid ' + x.ic + ' text-[14px] text-slate-700"></i></button>';
       const remplir = q => {
         const n = sansAccent(q).trim();
@@ -664,7 +786,7 @@
       const it = liste(d.interets);
       if (it.length) g += '<div class="avoid-break">' + titreGauche("Centres d'intérêt") + '<ul class="grid grid-cols-2 gap-y-1.5 text-[11px] text-slate-200">' + it.map(x => ligneIcone('interet', x, iconePour(x))).join('') + '</ul></div>';
       g += '</div></div>'
-        + '<div class="cv-zoom p-4 pt-1 border-t cv-border-side text-center md:text-left avoid-break"><p contenteditable="false" class="text-[8px] text-slate-400">CV ' + ec(d.nom) + ' — <span data-annee>' + new Date().getFullYear() + '</span></p></div>';
+        + '<div class="cv-zoom p-4 pt-1 border-t cv-border-side text-center md:text-left avoid-break"><p class="text-[8px] text-slate-400" title="Rempli tout seul : nom du haut et année en cours">CV <span data-nom-auto>' + ec(d.nom) + '</span> — <span data-annee>' + new Date().getFullYear() + '</span></p></div>';
 
       let r = '<div class="cv-zoom space-y-3.5">';
       if (exps.length) {
@@ -711,7 +833,7 @@
     // Lecture du CV affiché (profil courant), pour l'envoyer à l'IA
     function extraireCV() {
       const cv = document.getElementById('cvContent');
-      const vis = el => !el.closest('.profil-off');
+      const vis = el => !el.closest('.profil-off, .profil-ghost, .fantome-ext, .fantome-cadre');
       const T = (root, f) => { const el = [...root.querySelectorAll('[data-f="' + f + '"]')].find(vis); return el ? el.innerText.trim() : ''; };
       const L = (root, f) => [...root.querySelectorAll('[data-f="' + f + '"]')].filter(vis).map(x => x.innerText.trim());
       const B = b => [...cv.querySelectorAll('[data-bloc="' + b + '"]')].filter(vis);
@@ -752,34 +874,48 @@
       return v;
     }
 
-    function construirePrompt() {
+    // ancien = consigne à donner à l'IA avec un ancien CV (fichier joint ou texte collé), au lieu du formulaire
+    function construirePrompt(ancien) {
       const v = valeursFormulaire();
       const lignes = [
-        "Tu es un conseiller en recrutement. Rédige le contenu d'un CV en français à partir des informations ci-dessous.",
+        ancien ? "Tu es un conseiller en recrutement. Je te donne mon ancien CV : il est joint à ce message, ou collé tout à la fin. Reprends son contenu pour rédiger un nouveau CV en français, au format décrit plus bas."
+          : "Tu es un conseiller en recrutement. Rédige le contenu d'un CV en français à partir des informations ci-dessous.",
         '',
         'RÈGLES',
-        "- N'invente aucun fait : ni employeur, ni lieu, ni date, ni diplôme, ni chiffre. Si l'un d'eux manque, laisse le champ vide (\"\").",
-        "- Mais ne rends pas un CV vide : quand le candidat en dit peu, complète avec le contenu le plus probable pour ce métier et ce diplôme (tâches habituelles d'un stagiaire ou d'un salarié à ce poste, compétences enseignées dans ce diplôme, outils courants du métier, accroche adaptée). 2 à 4 missions par expérience, 2 groupes de 4 compétences.",
-        "- Style professionnel et concret : chaque mission commence par un verbe d'action ; un chiffre seulement s'il est donné.",
+        "- N'invente aucun fait : ni employeur, ni lieu, ni date, ni diplôme, ni chiffre. Si l'un d'eux manque, laisse le champ vide (\"\"), sans écrire « non précisé » ni « inconnu ».",
+        ancien ? "- Si l'ancien CV détaille peu une expérience, ajoute-lui 2 ou 3 missions parmi les tâches habituelles de ce poste ; déduis l'accroche, le sous-titre et les compétences de l'ancien CV. 2 à 4 missions par expérience, 2 groupes de 4 compétences."
+          : "- Mais ne rends pas un CV vide : quand le candidat en dit peu, complète avec le contenu le plus probable pour ce métier et ce diplôme (tâches habituelles d'un stagiaire ou d'un salarié à ce poste, compétences enseignées dans ce diplôme, outils courants du métier, accroche adaptée). 2 à 4 missions par expérience, 2 groupes de 4 compétences.",
+        "- Style professionnel et concret : chaque mission commence par un verbe d'action à l'infinitif (« Préparer… », « Accueillir… »), sans point final ; un chiffre seulement s'il est donné.",
+        "- L'accroche parle du candidat sans « il » ni « elle » : à la première personne, ou en style nominal.",
         '- Le CV doit tenir sur UNE page A4 : accroche de 300 caractères au plus ; 4 expériences détaillées au plus, les plus utiles pour le poste visé, avec 2 à 4 missions chacune (20 mots au plus par mission) ; les expériences anciennes ou courtes peuvent être regroupées en une ligne sans mission ; 4 formations au plus ; 2 groupes de compétences de 4 éléments au plus.',
         '- Classe expériences et formations de la plus récente à la plus ancienne.',
         '- Aucune donnée sensible : ni âge, ni situation familiale, ni adresse complète.',
         "- Si une offre d'emploi est fournie, mets en avant ce qui y répond et reprends ses mots-clés quand ils décrivent vraiment le candidat.",
         "- Pas de formule creuse ni d'affirmation sans preuve (« je maîtrise l'ensemble des outils du métier », « motivé et dynamique ») : montre plutôt ce que le candidat a fait.",
       ];
+      if (ancien) lignes.push(
+        "- L'ancien CV est la source : reprends tous ses faits (postes, employeurs, lieux, dates, diplômes, outils, langues) sans en ajouter ni en modifier. Reformule, mets à jour et raccourcis pour tenir sur une page, en gardant d'abord ce qui sert le poste visé.",
+        "- Les compléments donnés plus bas, s'il y en a, priment sur l'ancien CV.",
+        "- Seulement si aucun ancien CV n'est fourni (ni fichier joint, ni texte collé à la fin), ou s'il est illisible : ne rédige rien et demande-le-moi. S'il est fourni, "
+          + ($('iaQuestions').checked ? 'suis la méthode en deux temps ci-dessous.' : 'rédige directement le CV, sans me poser de questions.'));
       if (CONSEIL_SITUATION[v.situation]) lignes.push('- ' + CONSEIL_SITUATION[v.situation]);
       const questions = $('iaQuestions').checked;
       if (questions) lignes.push('', 'MÉTHODE EN DEUX TEMPS',
         "1. D'abord, vérifie si les informations suffisent pour un bon CV : pour chaque expérience, l'entreprise, le lieu, les dates et 2 ou 3 tâches concrètes ; pour chaque formation, l'année et l'établissement ; des savoir-faire précis ; des qualités appuyées par un exemple.",
         "   S'il manque quelque chose d'important, NE RÉDIGE PAS ENCORE le CV. Pose-moi tes questions : 12 au plus, numérotées, courtes, en langage simple.",
-        "   Pour m'aider à me souvenir, propose pour chaque expérience une liste des tâches habituelles de ce métier, à cocher (« Parmi ces tâches, lesquelles as-tu faites ? »), et demande les outils, machines ou logiciels utilisés.",
+        "   Pour m'aider à me souvenir, propose pour chaque expérience une liste des tâches habituelles de ce métier, à cocher (« Parmi ces tâches, lesquelles as-tu faites ? »), et demande les outils, machines ou logiciels utilisés.");
+      // pas d'offre collée : en mode Précis, l'IA la demande toujours en premier
+      if (questions && !v.offre) lignes.push(
+        "   Aucune offre d'emploi n'est fournie : ta question n° 1 est toujours « As-tu une offre d'emploi précise pour ce CV ? Si oui, colle son texte. », même si tout le reste suffit. Si je la colle, applique-lui la règle sur l'offre d'emploi ; sinon, vise "
+          + (v.poste ? 'le poste « ' + v.poste + ' ».' : 'le métier qui ressort de mon parcours.'));
+      if (questions) lignes.push(
         "2. Quand j'ai répondu (ou si je t'écris « rédige »), rédige le CV : ce que j'ai dit ou coché va tel quel ; ce qui reste vide, complète-le avec le contenu le plus probable pour ce métier.",
-        '   Si tout est déjà suffisant, passe directement à cette étape.');
+        v.offre ? '   Si tout est déjà suffisant, passe directement à cette étape.' : "   Si tout le reste est déjà suffisant, pose seulement la question sur l'offre, puis passe à cette étape.");
       lignes.push('', 'FORMAT DE LA RÉPONSE',
         (questions ? 'Le CV final, à la deuxième étape, est' : 'Réponds avec') + " uniquement un objet JSON valide, sans aucun texte avant ou après, avec exactement ces clés (les valeurs ci-dessous décrivent ce qu'il faut mettre) :",
-        JSON.stringify(SCHEMA, null, 2), '', 'INFORMATIONS DU CANDIDAT');
+        JSON.stringify(SCHEMA, null, 2), '', ancien ? "COMPLÉMENTS (facultatifs, ils priment sur l'ancien CV)" : 'INFORMATIONS DU CANDIDAT');
       const champ = (titre, val) => { if (val) lignes.push(titre + ' : ' + val); };
-      champ('Nom', v.nom); champ('Poste recherché', v.poste); champ('Situation', v.situation); champ('Ville', v.ville);
+      champ('Nom', v.nom); champ('Poste recherché', v.poste); if (!ancien || v.situation !== $('fenIA').querySelector('[data-ia="situation"]').options[0].value) champ('Situation', v.situation); champ('Ville', v.ville);
       champ('E-mail', v.email); champ('Téléphone', v.telephone); champ('LinkedIn', v.linkedin);
       if (v.experiences) lignes.push('', 'Expériences :', v.experiences);
       if (v.formations) lignes.push('', 'Formations :', v.formations);
@@ -787,7 +923,9 @@
       if (v.divers) lignes.push('', 'Langues, permis, loisirs, autres :', v.divers);
       if (v.atouts) lignes.push('', 'À mettre en avant :', v.atouts);
       if (v.offre) lignes.push('', "OFFRE D'EMPLOI VISÉE", v.offre);
-      if ($('iaJoindre').checked) lignes.push('', 'CV ACTUEL, À AMÉLIORER (même format JSON)', JSON.stringify(extraireCV(), null, 2));
+      if (!ancien && $('iaJoindre').checked) lignes.push('', 'CV ACTUEL, À AMÉLIORER (même format JSON)', JSON.stringify(extraireCV(), null, 2));
+      if (ancien && lignes[lignes.length - 1].startsWith('COMPLÉMENTS')) lignes.splice(-2, 2);   // rien de rempli
+      if (ancien) lignes.push('', 'ANCIEN CV', '(joint à ce message, ou collé ci-dessous)', '');
       return lignes.join('\n');
     }
 
@@ -797,6 +935,24 @@
       zone.value = p;
       const ok = () => { $('iaCopie').textContent = '✓ Copié : collez-le dans votre IA (Ctrl+V)'; setTimeout(() => $('iaCopie').textContent = '', 6000); };
       const secours = () => { zone.classList.remove('hidden'); zone.select(); try { document.execCommand('copy'); ok(); } catch (e) { $('iaCopie').textContent = 'Copiez le texte ci-dessous (Ctrl+C)'; } };
+      if (navigator.clipboard) navigator.clipboard.writeText(p).then(ok, secours); else secours();
+    }
+
+    // Consigne pour reprendre un ancien CV : fichier .txt (UTF-8 avec BOM et fins de ligne Windows, lisible dans le Bloc-notes)
+    function telechargerConsigneAncien() {
+      const p = construirePrompt(true);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + p.replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'Consigne IA - reprendre un ancien CV.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      $('iaAncienOk').textContent = '✓ Consigne téléchargée';
+      setTimeout(() => $('iaAncienOk').textContent = '', 6000);
+    }
+    function copierConsigneAncien() {
+      const p = construirePrompt(true);
+      const ok = () => { $('iaAncienOk').textContent = '✓ Copiée : collez-la dans votre IA (Ctrl+V)'; setTimeout(() => $('iaAncienOk').textContent = '', 6000); };
+      const secours = () => { const z = $('iaPrompt'); z.value = p; z.classList.remove('hidden'); z.select(); try { document.execCommand('copy'); ok(); } catch (e) { $('iaAncienOk').textContent = 'Copiez le texte affiché plus bas (Ctrl+C)'; } };
       if (navigator.clipboard) navigator.clipboard.writeText(p).then(ok, secours); else secours();
     }
 
@@ -861,6 +1017,16 @@
 
     function ouvrir(id) { $(id).classList.remove('hidden'); }
     function fermer(id) { $(id).classList.add('hidden'); }
+    /* Un clic à côté d'une fenêtre la ferme, seulement s'il commence ET finit à côté : un clic ou une sélection
+       commencés dans une case, et relâchés un peu à côté, ne la ferment plus */
+    let fondTouche = null;
+    document.addEventListener('pointerdown', e => { fondTouche = e.target.classList && e.target.classList.contains('fen-fond') ? e.target : null; }, true);
+    document.addEventListener('click', e => {
+      const f = e.target;
+      if (!f.classList || !f.classList.contains('fen-fond') || f !== fondTouche) return;
+      fondTouche = null;
+      if (f.id === 'fenReserve' || f.id === 'fenColonnes') f.remove(); else fermer(f.id);
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       if (document.getElementById('cvContent').hasAttribute('data-vierge')) rendreCV(DEFAUT);
@@ -888,7 +1054,7 @@
        On peut ouvrir directement un profil avec ?profil=fe dans l'adresse. */
     let PROFILS = JSON.parse(document.getElementById('cvProfils').textContent);
 
-    const THEME_DEFAUT = { accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter', fontName: 'Oswald', zoom: 100, photo: false, langues: 'ligne' };
+    const THEME_DEFAUT = { accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter', fontName: 'Oswald', zoom: 100, photo: false, photoForme: 'rond', photoBord: true, langues: 'ligne' };
     // Thèmes prêts à l'emploi : un clic applique couleurs et polices
     const PRESETS = [
       { nom: 'Terracotta', accent: '#b8513b', accent2: '#e28370', side: '#34495e', font: 'Inter',         fontName: 'Oswald' },
@@ -919,10 +1085,13 @@
 
     function applyProfil(id) {
       if (!PROFILS.some(p => p.id === id)) id = PROFILS[0].id;
+      retirerFantomes();
       const fantomes = isEditMode && $('voirMasques').checked;
+      const res = fantomes ? reserve(id) : null;   // blocs à proposer, sans les doublons
+      document.body.classList.toggle('voir-masques', fantomes);
       document.querySelectorAll('#cvContent [data-show]').forEach(el => {
         const off = !idsDe(el).includes(id);
-        const ghost = off && fantomes && el.hasAttribute('data-item');
+        const ghost = off && fantomes && el.hasAttribute('data-item') && !res.jumeaux.has(el);
         el.classList.toggle('profil-off', off && !ghost);
         el.classList.toggle('profil-ghost', ghost);
       });
@@ -931,7 +1100,7 @@
       $('profilSelect').value = id;
       document.title = 'CV ' + ((document.querySelector('#cvContent [data-f="nom"]') || {}).innerText || '') + ' - ' + profilActif().label;   // nom proposé pour le PDF
       appliquerTheme();
-      if (isEditMode) { removeItemTools(); addItemTools(); majReserve(); }
+      if (isEditMode) { removeItemTools(); if (res) poserFantomes(res); addItemTools(); majReserve(); reprendreSelection(); }
       checkOverflow();
     }
 
@@ -941,7 +1110,7 @@
         document.getElementById('boite')?.remove();
         const f = document.createElement('div'); f.id = 'boite';
         f.className = 'no-print fixed inset-0 z-[80] bg-slate-900/40 flex items-center justify-center';
-        f.innerHTML = '<div class="bg-white rounded-xl shadow-2xl w-[460px] max-w-[92vw] p-5 text-[13.5px] text-slate-700">'
+        f.innerHTML = '<div class="bg-white rounded-xl shadow-2xl w-[460px] max-w-[92vw] p-5 text-[13.5px] text-slate-700" style="max-height:calc(100dvh - 32px);overflow-y:auto">'
           + '<p class="whitespace-pre-line leading-relaxed"></p>'
           + (o.saisie != null ? '<input class="b-in mt-3 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[13.5px]">' : '')
           + '<div class="flex justify-end gap-2 mt-4">'
@@ -969,7 +1138,7 @@
     const HIST = { avant: [], apres: [], max: 80 };
     function etatCV() {
       const c = $('cvContent').cloneNode(true);
-      c.querySelectorAll('.item-tools').forEach(t => t.remove());
+      c.querySelectorAll('.item-tools, .fantome-ext, .fantome-cadre').forEach(t => t.remove());
       c.querySelectorAll('.flash-propre').forEach(e => e.classList.remove('flash-propre'));
       return { html: c.innerHTML, profils: JSON.stringify(PROFILS), actif: document.body.dataset.profilActif };
     }
@@ -981,6 +1150,7 @@
     }
     function restaurer(e) {
       $('cvContent').innerHTML = e.html;
+      marquerExemples();
       $('cvContent').querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', isEditMode ? 'true' : 'false'));
       PROFILS = JSON.parse(e.profils);
       remplirSelect(); applyProfil(e.actif);
@@ -1013,8 +1183,8 @@
       if (document.getElementById('boite')) return;
       if (e.key === 'Escape') {   // Échap ferme la fenêtre ouverte
         if (!$('menuSauve').classList.contains('hidden')) { menuSauve(false); return; }
-        const ouverte = ['fenReserve', 'fenIA', 'fenConseils'].map(x => document.getElementById(x)).find(x => x && !x.classList.contains('hidden'));
-        if (ouverte) { if (ouverte.id === 'fenReserve') ouverte.remove(); else ouverte.classList.add('hidden'); }
+        const ouverte = ['fenReserve', 'fenColonnes', 'fenIA', 'fenConseils'].map(x => document.getElementById(x)).find(x => x && !x.classList.contains('hidden'));
+        if (ouverte) { if (ouverte.id === 'fenReserve' || ouverte.id === 'fenColonnes') ouverte.remove(); else ouverte.classList.add('hidden'); }
         return;
       }
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
@@ -1067,7 +1237,7 @@
     const CLE_AUTO = 'cvAuto:' + decodeURIComponent(location.pathname);
     let memoirePrete = false, minuteurAuto = null;
     // pour comparer deux états sans tenir compte du profil affiché ni du mode Modifier
-    const normCV = h => String(h).replace(/\s?profil-(off|ghost)/g, '').replace(/contenteditable="true"/g, 'contenteditable="false"').replace(/\s+/g, ' ');
+    const normCV = h => String(h).replace(/ data-rub="[^"]*"/g, '').replace(/ data-exemple(="")?/g, '').replace(/\s?profil-(off|ghost)/g, '').replace(/contenteditable="true"/g, 'contenteditable="false"').replace(/\s+/g, ' ');
     function ecrireMemoire() {
       if (!memoirePrete) return;
       try { const e = etatCV(); localStorage.setItem(CLE_AUTO, JSON.stringify({ date: Date.now(), html: e.html, profils: e.profils, actif: e.actif })); } catch (err) {}
@@ -1102,15 +1272,27 @@
     document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#cvContent, #apparence')) memoireAuto(); });
     document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#apparence')) memoireAuto(); });
 
-    // Année du pied de page : suit l'année en cours, sauf si on l'a changée à la main
+    // Pied de la colonne de gauche : « CV Prénom NOM — année », repris tout seul du nom écrit en haut et de l'année en cours
     function majAnnees() {
       const an = String(new Date().getFullYear());
-      document.querySelectorAll('#cvContent .cv-border-side > p').forEach(p => {   // CV importés avant cette version
-        if (!p.querySelector('[data-annee]') && /^CV .+ — \d{4}$/.test(p.textContent.trim()))
-          p.innerHTML = p.innerHTML.replace(/\d{4}(\s*)$/, '<span data-annee>' + an + '</span>$1');
+      document.querySelectorAll('#cvContent .cv-border-side > p').forEach(p => {   // pieds écrits avant cette version
+        if (!p.querySelector('[data-nom-auto]') && /^CV .+?(?: —| -(?: Version)?) \d{4}\.?$/.test(p.textContent.trim()))
+          p.innerHTML = 'CV <span data-nom-auto></span> — <span data-annee>' + an + '</span>';
+        if (p.querySelector('[data-nom-auto]')) { p.removeAttribute('contenteditable'); p.title = 'Rempli tout seul : nom du haut et année en cours'; }
       });
       document.querySelectorAll('#cvContent [data-annee]').forEach(e => { if (e.textContent !== an) e.textContent = an; });
+      majNomPied();
     }
+    function majNomPied() {
+      document.querySelectorAll('#cvContent [data-nom-auto]').forEach(s => {
+        const col = s.closest('#cvContent > div');
+        const noms = col ? [...col.querySelectorAll('.cv-nom')] : [];
+        const h = noms.find(x => !x.closest('.profil-off')) || noms[0];
+        const nom = h ? h.innerText.replace(/\s+/g, ' ').trim() : '';
+        if (nom && s.textContent !== nom) s.textContent = nom;
+      });
+    }
+    document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#cvContent .cv-nom')) majNomPied(); });
     document.addEventListener('input', e => {
       const h = e.target.closest && e.target.closest('#cvContent [contenteditable="true"]');
       if (h) h.querySelectorAll('[data-annee]').forEach(x => { if (x.textContent.trim() !== String(new Date().getFullYear())) x.removeAttribute('data-annee'); });
@@ -1190,6 +1372,10 @@
       const img = document.querySelector('#cvContent .cv-photo');
       $('cvContent').classList.toggle('photo-on', !!(t.photo && img && img.getAttribute('src')));
       $('thPhoto').checked = !!t.photo;
+      $('cvContent').classList.toggle('photo-carre', t.photoForme === 'carre');
+      $('cvContent').classList.toggle('photo-sans-bord', !t.photoBord);
+      $('thPhotoForme').value = t.photoForme === 'carre' ? 'carre' : 'rond';
+      $('thPhotoBord').checked = !!t.photoBord;
       $('cvContent').classList.toggle('langues-liste', t.langues === 'liste');
       $('thLangues').value = t.langues === 'liste' ? 'liste' : 'ligne';
       setTimeout(checkOverflow, 60);
@@ -1279,10 +1465,18 @@
         const ids = idsDe(item);
         const vis = visibleDans(item, cur);
         const partage = vis && (ids === null || ids.length > 1) && PROFILS.length > 1;
+        const lie = vis && !partage && !!item.dataset.lien;   // bloc partagé avec un autre CV
+        // blocs voisins affichés dans ce profil (même liste) : pour monter / descendre
+        const freres = vis ? [...item.parentElement.children].filter(x => x.matches('[data-item]') && visibleIci(x, cur)) : [];
+        const rang = freres.indexOf(item);
         let h = '';
         if (vis) {
+          h += bouton('t-glisser', 'Glisser : maintenez ce bouton et amenez le bloc où vous voulez (un trait bleu montre où il ira)', 'fa-grip-vertical');
+          if (rang > 0) h += bouton('t-haut', 'Monter', 'fa-arrow-up');
+          if (rang >= 0 && rang < freres.length - 1) h += bouton('t-bas', 'Descendre', 'fa-arrow-down');
           h += bouton('t-dup', 'Dupliquer', 'fa-clone');
-          if (partage) h += bouton('t-own', 'Modifier pour ce profil seulement : crée une copie de ce bloc, les autres profils ne bougent pas', 'fa-code-branch');
+          if (lie) h += bouton('t-own', 'Rendre indépendant : ce bloc ne sera plus partagé avec l\'autre CV', 'fa-code-branch');
+          else if (partage) h += bouton('t-own', 'Copie indépendante pour ce profil : vous la modifiez ici, les autres profils gardent l\'original', 'fa-code-branch');
           if (PROFILS.length > 1) h += bouton('t-hide', 'Retirer de ce profil (il reste dans les autres ; à remettre avec « Ajouter un bloc existant »)', 'fa-eye-slash');
         } else {
           h += bouton('t-show', 'Remettre dans ce profil', 'fa-eye');
@@ -1293,19 +1487,36 @@
         tools.setAttribute('contenteditable', 'false');
         tools.innerHTML = h;
         const tous = () => PROFILS.map(p => p.id);
-        const sur = (cls, fn) => { const b = tools.querySelector('.' + cls); if (b) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); }); };
-        sur('t-dup', () => { memoriser(); removeItemTools(); item.after(item.cloneNode(true)); applyProfil(cur); });
+        // après une action sur un bloc contenu dans un bloc partagé entre CV, on recopie ce dernier chez les autres
+        const lienParent = item.parentElement.closest('[data-lien]');
+        const sur = (cls, fn) => { const b = tools.querySelector('.' + cls); if (b) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); Promise.resolve(fn()).then(() => { if (lienParent && lienParent.isConnected) propagerLien(lienParent); }); }); };
+        // le bloc change de place avec son voisin ; il reste sous la souris, ce sont les autres qui bougent
+        const deplacer = (voisin, avant) => {
+          const autres = PROFILS.filter(p => p.id !== cur && visibleIci(item, p.id) && visibleIci(voisin, p.id)).map(p => '« ' + p.label + ' »');
+          const y0 = item.getBoundingClientRect().top;
+          memoriser(); removeItemTools();
+          if (avant) voisin.before(item); else voisin.after(item);
+          applyProfil(cur);
+          window.scrollTo({ top: scrollY + item.getBoundingClientRect().top - y0, behavior: 'instant' });
+          if (autres.length) signaler('Ordre changé aussi dans ' + autres.join(', ') + ' : ces blocs y sont aussi · Ctrl+Z pour annuler');
+        };
+        tools.querySelector('.t-glisser')?.addEventListener('pointerdown', e => commencerGlisser(e, item, cur));
+        sur('t-haut', () => deplacer(freres[rang - 1], true));
+        sur('t-bas', () => deplacer(freres[rang + 1], false));
+        sur('t-dup', () => { memoriser(); removeItemTools(); const d = item.cloneNode(true); d.removeAttribute('data-lien'); item.after(d); applyProfil(cur); });
         sur('t-own', () => {
           memoriser();
           removeItemTools();
+          if (lie) { item.removeAttribute('data-lien'); applyProfil(cur); signaler('Ce bloc est maintenant indépendant : l\'autre CV garde le sien.'); return; }
           const copie = item.cloneNode(true);
+          copie.removeAttribute('data-lien');
           setIds(copie, [cur]);
           setIds(item, (ids === null ? tous() : ids).filter(x => x !== cur));
           item.after(copie);
           applyProfil(cur);
           copie.classList.add('flash-propre');
           setTimeout(() => copie.classList.remove('flash-propre'), 1800);
-          signaler('Copie créée pour le profil « ' + profilActif().label + ' » : modifiez-la ici, les autres profils gardent l\'original.');
+          signaler('Copie indépendante créée pour le profil « ' + profilActif().label + ' » : modifiez-la ici, les autres profils gardent l\'original.');
         });
         sur('t-hide', () => { memoriser(); setIds(item, (ids === null ? tous() : ids).filter(x => x !== cur)); removeItemTools(); applyProfil(cur); });
         sur('t-show', () => { memoriser(); setIds(item, (ids || []).concat(cur)); removeItemTools(); applyProfil(cur); });
@@ -1314,6 +1525,17 @@
           memoriser(); removeItemTools(); item.remove(); applyProfil(cur); signaler('Bloc supprimé · Ctrl+Z pour annuler');
         });
         item.appendChild(tools);
+      });
+      document.querySelectorAll('#cvContent .fantome-ext').forEach(f => {
+        if (f.querySelector(':scope > .item-tools') || !f._src) return;
+        const el = f._src, partageable = !el.querySelector('[data-show]');
+        const tools = document.createElement('span');
+        tools.className = 'item-tools empile no-print';
+        tools.setAttribute('contenteditable', 'false');
+        tools.innerHTML = (partageable ? '<button type="button" class="t-lier txt" title="Le même bloc dans les deux CV : une correction faite dans l\'un est reprise dans l\'autre"><i class="fa-solid fa-link"></i> Bloc partagé</button>' : '')
+          + '<button type="button" class="t-copie txt" title="Ce profil reçoit sa propre copie : vous la modifiez sans toucher l\'original"><i class="fa-solid fa-code-branch"></i> Copie indépendante</button>';
+        tools.querySelectorAll('button').forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ajouterBloc(el, b.classList.contains('t-copie')); }));
+        f.appendChild(tools);
       });
     }
     // Petit message en bas de l'écran, qui disparaît seul
@@ -1329,14 +1551,153 @@
         if (a.hasAttribute && a.hasAttribute('data-show') && !visibleDans(a, cur)) return false;
       return true;
     }
-    function blocsEnReserve() {
-      const cur = profilActif().id;
-      return [...document.querySelectorAll('#cvContent [data-item]')].filter(el => {
-        if (visibleDans(el, cur)) return false;
+    /* Blocs d'un autre CV (colonnes propres à un profil, ex. sauvegarde .json venue d'un autre fichier) :
+       ils ne peuvent pas être partagés, mais ce profil peut en prendre une copie, rangée dans la même rubrique. */
+    const PROFIL_MODELE = 'vide';
+    /* Blocs d'exemple du modèle vide (marqués data-exemple dans le fichier) : tant qu'on ne les a pas modifiés, ils ne sont pas
+       proposés aux autres CV, ni leurs copies. Un bloc créé ou modifié dans le modèle vide est un vrai bloc, proposé partout. */
+    // textes des exemples d'origine : reconnus aussi dans un état ou une sauvegarde faits avant la marque
+    const EXEMPLES_MODELE = ["Logiciels maîtrisés (Word, Excel, Canva…)","Outils du métier (caisse, logiciel de gestion…)","Gardez ce qui sert pour le poste","Français : langue maternelle","Anglais : niveau (A2, B1, B2, C1…)","Permis B","Bénévolat, BAFA, PSC1…","Sport (lequel ?)","Musique","Lecture","Voyages","Intitulé du posteDepuis 2025Entreprise, Ville — activité en quelques motsCommencez par un verbe d'action : accueillir, conseiller, gérer, organiser…Soyez concret et chiffrez si possible : « Accueil de 80 clients par jour ».Mettez en premier ce qui intéresse le recruteur du poste visé.Premier emploi : stages, jobs d'été, babysitting et projets d'études comptent aussi.","Commencez par un verbe d'action : accueillir, conseiller, gérer, organiser…","Soyez concret et chiffrez si possible : « Accueil de 80 clients par jour ».","Mettez en premier ce qui intéresse le recruteur du poste visé.","Premier emploi : stages, jobs d'été, babysitting et projets d'études comptent aussi.","Expérience précédente2023-20241 anEntreprise, VilleDeux ou trois missions suffisent pour une expérience plus ancienne.","Deux ou trois missions suffisent pour une expérience plus ancienne.","Stage ou job d'été20222 moisEntreprise, Ville — une ligne suffit","Diplôme le plus récent (ou en cours)2025Établissement, Ville — spécialité, mention, alternance…","Diplôme précédent2023Établissement, Ville","Baccalauréat (série ou spécialités)2021Lycée, Ville — inutile de citer le brevet si vous avez le bac","Savoir-faireCe que vous savez faire, utile pour le posteLes mots-clés de l'offreDu concret : « Encaissement, gestion de caisse »Pas de liste générique","Ce que vous savez faire, utile pour le poste","Les mots-clés de l'offre","Du concret : « Encaissement, gestion de caisse »","Pas de liste générique","Qualités3 ou 4 qualités, prouvées par vos expériencesPonctualitéTravail en équipeSens du service","3 ou 4 qualités, prouvées par vos expériences","Ponctualité","Travail en équipe","Sens du service"];
+    const TEXTES_EXEMPLE = new Set(EXEMPLES_MODELE.concat([...document.querySelectorAll('#cvContent [data-exemple]')].map(e => texteNet(e))));
+    function estExemple(el) { return TEXTES_EXEMPLE.has(texteNet(el)); }   // modifié = vrai bloc, quelle que soit la façon
+    // remet la marque sur les exemples restés tels quels (état repris du navigateur, sauvegarde importée) : elle suit ensuite dans les sauvegardes
+    function marquerExemples() { document.querySelectorAll('#cvContent [data-item]:not([data-exemple])').forEach(el => { if (TEXTES_EXEMPLE.has(texteNet(el))) el.setAttribute('data-exemple', ''); }); }
+    document.addEventListener('input', e => { for (let a = e.target; a && a.id !== 'cvContent'; a = a.parentElement) if (a.removeAttribute) a.removeAttribute('data-exemple'); });
+    function cleRubrique(t) {
+      t = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+      const alias = [[/experience/, 'exp'], [/formation|diplome|etude/, 'formation'], [/competence/, 'competences'],
+        [/outil|logiciel|environnement|technique/, 'outils'], [/langue/, 'langues'], [/divers/, 'divers'], [/interet|loisir/, 'interets']];
+      const a = alias.find(([re]) => re.test(t));
+      return a ? a[1] : t;
+    }
+    // Couleur de chaque rubrique dans « Ajouter un bloc existant »
+    const RUB_COUL = { exp: '59,130,246', formation: '16,185,129', competences: '139,92,246', outils: '245,158,11', langues: '14,165,233', divers: '236,72,153', interets: '234,88,12' };
+    function styleRub(titre) {
+      const c = RUB_COUL[cleRubrique(titre)] || '100,116,139';
+      return ' style="background:rgba(' + c + ',.08);border-left:4px solid rgba(' + c + ',.75)"';
+    }
+    function sectionDe(el) {
+      for (let a = el.parentElement; a && a.id !== 'cvContent'; a = a.parentElement) if (a.querySelector(':scope > h3')) return a;
+      return null;
+    }
+    // Côté de la page d'une colonne, et « même boîte » (même balise, mêmes classes : liste, frise…)
+    function coteCol(c) { return c.classList.contains('col-d') || c.id === 'rightCol' ? 'd' : 'g'; }
+    function memeBoite(a, b) { return a.tagName === b.tagName && a.className === b.className; }
+    /* Où poser, dans le profil « cur », un bloc venant d'un autre CV (null = pas possible) :
+       après le dernier bloc de la même rubrique ; dans la rubrique si elle est vide ; sinon on crée la rubrique,
+       du même côté de la page, à son rang. Ainsi tout bloc de tout autre CV peut être repris. */
+    function placeAilleurs(el, cur) {
+      if (el.parentElement.closest('[data-item]')) return null;   // une mission suit son expérience
+      const col = el.closest('#cvContent > div'), ids = col && idsDe(col);
+      if (!col || visibleDans(col, cur) || estExemple(el)) return null;
+      const sec = sectionDe(el);
+      if (!sec) return null;
+      const cle = cleRubrique(sec.querySelector(':scope > h3').textContent);
+      const chaine = [];   // de la rubrique au bloc : liste, frise…
+      for (let a = el.parentElement; a !== sec; a = a.parentElement) chaine.unshift(a);
+      const cols = [...$('cvContent').children].filter(c => visibleIci(c, cur));
+      let vide = null;
+      for (const c of cols)
+        for (const h of c.querySelectorAll('h3')) {
+          const s = h.parentElement;
+          if (h.closest('.fantome-cadre') || cleRubrique(h.textContent) !== cle || !visibleIci(s, cur)) continue;
+          const items = [...s.querySelectorAll('[data-item]')].filter(i => !(i.parentElement.closest('[data-item]') && s.contains(i.parentElement.closest('[data-item]'))) && visibleIci(i.parentElement, cur));
+          if (items.length) return { mode: 'apres', ref: items[items.length - 1] };
+          vide = vide || s;
+        }
+      if (vide) {
+        const boite = [...vide.querySelectorAll(el.parentElement.tagName)].find(b => memeBoite(b, el.parentElement) && visibleIci(b, cur));
+        return boite ? { mode: 'dans', ref: boite, cle: boite } : { mode: 'conteneur', sec: vide, chaine, cle: vide };
+      }
+      // rubrique absente de ce profil : créée dans la colonne du même côté, avant la rubrique qui la suit dans l'autre CV
+      const cible = cols.find(c => coteCol(c) === coteCol(col));
+      if (!cible) return null;
+      const zone = [...cible.querySelectorAll(sec.parentElement.tagName)].find(z => memeBoite(z, sec.parentElement) && visibleIci(z, cur))
+        || cible.querySelector('h3')?.parentElement?.parentElement || cible;
+      const ordre = [...col.querySelectorAll('h3')].map(h => cleRubrique(h.textContent)), rang = ordre.indexOf(cle);
+      const avant = [...zone.children].find(s => { const h = s.querySelector(':scope > h3'); return h && ordre.indexOf(cleRubrique(h.textContent)) > rang; }) || null;
+      return { mode: 'rubrique', zone, avant, sec, chaine, cle: coteCol(col) + ':' + cle };
+    }
+    /* Pose « node » à la place trouvée. cache : ce qui a déjà été posé au même endroit (l'ordre est gardé, la rubrique créée une seule fois).
+       fantome : simple aperçu (« Voir en grisé »), jamais enregistré. */
+    function poser(place, node, cache, fantome) {
+      if (place.mode === 'apres') { (cache.get(place.ref) || place.ref).after(node); cache.set(place.ref, node); return; }
+      let boite = cache.get(place.cle);
+      if (!boite) {
+        if (place.mode === 'dans') boite = place.ref;
+        else {
+          const neuf = e => { const x = e.cloneNode(false); ['id', 'data-show', 'data-lien', 'data-item'].forEach(a => x.removeAttribute(a)); x.classList.remove('profil-off', 'profil-ghost', 'flash-propre'); return x; };
+          let racine = null, bas = null;
+          if (place.mode === 'rubrique') {
+            racine = bas = neuf(place.sec);
+            const h = place.sec.querySelector(':scope > h3').cloneNode(true);
+            [h, ...h.querySelectorAll('*')].forEach(d => { d.removeAttribute('id'); if (fantome && d.hasAttribute('contenteditable')) d.setAttribute('contenteditable', 'false'); });
+            racine.appendChild(h);
+          }
+          place.chaine.forEach(e => { const x = neuf(e); if (bas) bas.appendChild(x); else racine = x; bas = x; });
+          if (!racine) boite = place.sec;
+          else {
+            if (place.mode === 'rubrique') place.zone.insertBefore(racine, place.avant); else place.sec.appendChild(racine);
+            if (fantome) racine.classList.add('fantome-cadre'); else setIds(racine, [profilActif().id]);
+            boite = bas;
+          }
+        }
+        cache.set(place.cle, boite);
+      }
+      boite.appendChild(node);
+    }
+    // Texte d'un bloc, pour reconnaître deux blocs identiques
+    function texteNet(el) { return el.textContent.replace(/\s+/g, ' ').trim(); }
+    /* Blocs absents du profil « cur » qu'on peut y ajouter : retirés d'ici (remis à leur place), ou venant d'un autre CV
+       (rangés dans la même rubrique, places = où). Un bloc identique à un bloc déjà là, ou à un autre déjà proposé,
+       n'est pas proposé (jumeaux) : par ex. l'original d'un bloc que « + » a copié pour le nouveau profil. */
+    function reserve(cur) {
+      const items = [...document.querySelectorAll('#cvContent [data-item]')];
+      const ici = [], etrangers = [], places = new Map(), jumeaux = new Set(), lots = new Map();
+      items.forEach(el => {
+        const col = el.closest('#cvContent > div');
+        if (col && !visibleDans(col, cur)) {
+          const p = placeAilleurs(el, cur);
+          if (p && !(el.dataset.lien && [...document.querySelectorAll('#cvContent [data-lien="' + el.dataset.lien + '"]')].some(x => x !== el && visibleIci(x, cur)))) { places.set(el, p); etrangers.push(el); }
+          return;
+        }
+        if (visibleDans(el, cur)) return;
         const parent = el.parentElement.closest('[data-item]');
-        return !parent || visibleIci(parent, cur);
+        if (!parent || visibleIci(parent, cur)) ici.push(el);
+      });
+      // on compare dans la même rubrique (ou le même bloc, pour une ligne) ; un bloc retiré d'ici passe avant celui d'un autre CV
+      const lot = el => { const k = el.parentElement.closest('[data-item]') || cleRubrique(rubriqueDe(el)); if (!lots.has(k)) lots.set(k, new Set()); return lots.get(k); };
+      items.filter(el => visibleIci(el, cur)).forEach(el => lot(el).add(texteNet(el)));
+      const blocs = ici.concat(etrangers).filter(el => {
+        const s = lot(el), t = texteNet(el);
+        if (s.has(t)) { jumeaux.add(el); return false; }
+        s.add(t); return true;
+      });
+      return { blocs, jumeaux, places };
+    }
+    function blocsEnReserve() { return reserve(profilActif().id).blocs; }
+    // « Voir en grisé » : les blocs d'un autre CV sont montrés (copie d'aperçu, jamais enregistrée) là où ils arriveraient
+    function poserFantomes(res) {
+      const apres = new Map();
+      res.blocs.forEach(el => {
+        const place = res.places.get(el);
+        if (!place) return;
+        const src = PROFILS.map(p => p.id).filter(id => visibleIci(el, id));
+        const f = el.cloneNode(true);
+        f.querySelectorAll('.item-tools').forEach(x => x.remove());
+        f.querySelectorAll('[data-show]').forEach(d => { if (src.length && !idsDe(d).some(x => src.includes(x))) d.remove(); });
+        [f, ...f.querySelectorAll('*')].forEach(d => {
+          [...d.attributes].forEach(a => { if (a.name === 'id' || a.name.startsWith('data-')) d.removeAttribute(a.name); });
+          if (d.hasAttribute('contenteditable')) d.setAttribute('contenteditable', 'false');
+          d.classList.remove('profil-off', 'profil-ghost', 'flash-propre', 'ico-choix');
+        });
+        f.classList.add('fantome-ext');
+        f.title = 'Bloc d\'un autre CV' + (src.length ? ' (' + PROFILS.filter(p => src.includes(p.id)).map(p => p.label).join(', ') + ')' : '') + ' : cliquez-le pour l\'ajouter à ce profil';
+        f._src = el;
+        poser(place, f, apres, true);
       });
     }
+    function retirerFantomes() { document.querySelectorAll('#cvContent .fantome-cadre, #cvContent .fantome-ext').forEach(f => f.remove()); }
     function rubriqueDe(el) {
       for (let a = el.parentElement; a && a.id !== 'cvContent'; a = a.parentElement) {
         const h = a.querySelector(':scope > h3');
@@ -1347,70 +1708,318 @@
     function majReserve() {
       const n = PROFILS.length > 1 ? blocsEnReserve().length : 0;
       $('aideReserve').style.display = PROFILS.length > 1 ? '' : 'none';
+      document.querySelectorAll('.eh-multi').forEach(e => e.style.display = PROFILS.length > 1 ? '' : 'none');
       $('nbReserve').textContent = '(' + n + ')';
     }
+    // Expérience d'en-tête : encadrée, avec le point de couleur (la plus récente, plus détaillée)
+    function estEnTete(el) { return !!(el && el.classList.contains('bg-slate-50') && el.querySelector(':scope > .cv-bg-accent')); }
     function ouvrirReserve() {
       let f = $('fenReserve');
       if (!f) {
         f = document.createElement('div'); f.id = 'fenReserve';
-        f.className = 'no-print fixed inset-0 z-[60] bg-slate-900/50 flex items-start justify-center overflow-y-auto py-8';
-        f.addEventListener('click', e => { if (e.target === f) f.remove(); });
+        f.className = 'no-print fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center fen-fond';
         document.body.appendChild(f);
       }
-      const cur = profilActif(), blocs = blocsEnReserve();
-      const nom = id => (PROFILS.find(p => p.id === id) || {}).label;
-      const groupes = {};
-      blocs.forEach((el, i) => (groupes[rubriqueDe(el)] = groupes[rubriqueDe(el)] || []).push(i));
-      let h = '<div class="bg-white rounded-xl shadow-2xl w-[760px] max-w-[95vw] p-6 text-sm text-slate-700">'
-        + '<div class="flex items-center justify-between mb-1"><h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-layer-group text-blue-600"></i> Ajouter un bloc existant</h2>'
-        + '<button type="button" onclick="$(\'fenReserve\').remove()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button></div>'
+      const cur = profilActif(), res = reserve(cur.id);
+      // ordre de la fiche : là où chaque bloc s'affiche, ou arriverait, dans ce profil (les blocs d'un autre CV y sont posés un instant en aperçu)
+      const apercu = !(isEditMode && $('voirMasques').checked);
+      if (apercu) poserFantomes(res);
+      const lieux = new Map();
+      document.querySelectorAll('#cvContent .fantome-ext').forEach(x => { if (x._src) lieux.set(x._src, x); });
+      const lieu = el => lieux.get(el) || el;
+      const blocs = res.blocs.slice().sort((a, b) => lieu(a) === lieu(b) ? 0 : (lieu(a).compareDocumentPosition(lieu(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const textes = blocs.map(el => lieu(el).innerText.trim().replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' '));
+      const groupes = new Map();   // une rubrique = un groupe, sous le nom qu'elle a dans ce profil
+      blocs.forEach((el, i) => { const g = rubriqueDe(lieu(el)), k = cleRubrique(g); if (!groupes.has(k)) groupes.set(k, { g, ids: [] }); groupes.get(k).ids.push(i); });
+      if (apercu) retirerFantomes();
+      let h = '<div class="bg-white rounded-xl shadow-2xl w-[760px] max-w-[95vw] p-6 fen-boite text-sm text-slate-700">'
+        + '<div class="flex items-center justify-between mb-1 fen-tete"><h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-layer-group text-blue-600"></i> Ajouter un bloc existant</h2>'
+        + '<button type="button" onclick="$(\'fenReserve\').remove()" class="fen-fermer" title="Fermer (Échap)"><i class="fa-solid fa-xmark"></i></button></div>'
         + '<p class="text-[12.5px] text-slate-500 mb-4">Ces blocs ne sont pas dans le profil <b>« ' + esc(cur.label) + ' »</b>. '
-        + '<b>Ajouter</b> : le bloc reprend sa place, et reste commun avec les profils indiqués (une correction vaudra pour tous). '
-        + '<b>Copie à modifier</b> : ce profil reçoit sa propre version, les autres ne bougent pas.</p>';
+        + '<i class="fa-solid fa-link"></i> <b>Bloc partagé</b> : le même bloc, commun avec les profils indiqués (une correction vaut pour tous). '
+        + '<i class="fa-solid fa-code-branch"></i> <b>Copie indépendante</b> : ce profil reçoit sa propre version, l\'original ne bouge pas.</p>';
       if (!blocs.length) h += '<p class="text-slate-500 italic">Aucun bloc en réserve : tous vos blocs sont déjà dans ce profil.</p>';
-      Object.keys(groupes).forEach(g => {
-        h += '<p class="font-bold text-slate-800 uppercase text-[11.5px] tracking-wide mt-3 mb-1 border-b border-slate-200 pb-1">' + esc(g) + '</p>';
-        groupes[g].forEach(i => {
-          const el = blocs[i], ids = idsDe(el) || [];
-          const txt = el.innerText.trim().replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ');
-          const ou = ids.map(nom).filter(Boolean);
-          h += '<div class="flex items-center gap-3 py-1.5 border-b border-slate-100">'
-            + '<div class="flex-1 min-w-0"><div class="text-[12.5px] text-slate-700 truncate" title="' + esc(txt) + '">' + esc(txt.slice(0, 160) || '(vide)') + '</div>'
-            + '<div class="text-[11px] text-slate-400">' + (ou.length ? 'dans : ' + esc(ou.join(', ')) : 'retiré de tous les profils') + '</div></div>'
-            + '<button type="button" onclick="prendreBloc(' + i + ',false)" class="shrink-0 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[12px] font-semibold"><i class="fa-solid fa-plus"></i> Ajouter</button>'
-            + '<button type="button" onclick="prendreBloc(' + i + ',true)" class="shrink-0 px-2.5 py-1 rounded-md border border-slate-300 hover:bg-slate-50 text-[12px]" title="Ce profil reçoit sa propre copie, à modifier sans toucher aux autres"><i class="fa-solid fa-code-branch"></i> Copie à modifier</button>'
+      groupes.forEach(({ g, ids }) => {
+        h += '<div class="rounded-lg mt-3 px-3 pb-1"' + styleRub(g) + '>'
+          + '<p class="font-bold text-slate-800 uppercase text-[11.5px] tracking-wide pt-2 mb-1 border-b border-slate-300/70 pb-1">' + esc(g) + '</p>';
+        ids.forEach(i => {
+          const el = blocs[i], ailleurs = res.places.has(el), partageable = !ailleurs || !el.querySelector('[data-show]');
+          const txt = textes[i], tete = estEnTete(el);
+          const ou = PROFILS.filter(p => visibleIci(el, p.id)).map(p => p.label);
+          h += '<div class="res-ligne flex items-center gap-3 py-1.5 border-b border-slate-100">'
+            + '<div class="flex-1 min-w-0' + (tete ? ' res-entete" style="--acc:' + esc(themeDe(profilActif()).accent) : '') + '"><div class="text-[12.5px] text-slate-700 truncate" title="' + esc(txt) + '">'
+            + (tete ? '<span class="chip-entete" title="Expérience mise en avant : encadrée, avec le point de couleur. Elle va d\'habitude en premier.">En-tête</span>' : '') + esc(txt.slice(0, 160) || '(vide)') + '</div>'
+            + '<div class="text-[11px] text-slate-400">' + (ou.length ? 'dans : ' + esc(ou.join(', ')) : 'retiré de tous les profils') + (ailleurs ? ' · vient d\'un autre CV' + (partageable ? '' : ' : seule une copie indépendante est possible (son contenu varie selon les profils)') : '')
+            + (tete ? ' · s\'affiche encadrée, avec le point de couleur' : '') + '</div></div>'
+            + '<div class="shrink-0 w-[165px] flex flex-col gap-1">'
+            + (partageable ? '<button type="button" onclick="prendreBloc(' + i + ',false)" class="btn-liste w-full px-2.5 rounded-md justify-start bg-blue-600 hover:bg-blue-500 text-white text-[12px] font-semibold text-left" title="'
+              + (ailleurs ? 'Partagé avec l\'autre CV : les deux blocs restent liés, une correction faite dans l\'un est reprise dans l\'autre' : 'Le même bloc, partagé avec les profils indiqués : une correction faite ici vaut pour tous')
+              + '"><i class="fa-solid fa-link w-4"></i> Bloc partagé</button>' : '')
+            + '<button type="button" onclick="prendreBloc(' + i + ',true)" class="btn-liste w-full px-2.5 rounded-md justify-start border border-slate-300 bg-white hover:bg-slate-50 text-[12px] text-left" title="Ce profil reçoit sa propre copie : vous la modifiez sans toucher l\'original"><i class="fa-solid fa-code-branch w-4"></i> Copie indépendante</button>'
+            + '</div>'
             + '</div>';
         });
+        h += '</div>';
       });
+      const defile = f.querySelector('.fen-boite')?.scrollTop || 0;
       f.innerHTML = h + '</div>';
+      f.querySelector('.fen-boite').scrollTop = defile;
       f._blocs = blocs;
     }
     function prendreBloc(i, copie) {
       const f = $('fenReserve'), el = f && f._blocs[i];
       if (!el) return;
+      ajouterBloc(el, copie);
+      ouvrirReserve();
+    }
+    // Ajoute au profil affiché un bloc absent : retiré d'ici (remis à sa place) ou venant d'un autre CV
+    function ajouterBloc(el, copie) {
+      retirerFantomes();
       const cur = profilActif().id;
+      const place = placeAilleurs(el, cur);
       memoriser();
       removeItemTools();
-      // un conteneur masqué dans ce profil empêcherait le bloc de s'afficher
-      for (let a = el.parentElement; a && a.id !== 'cvContent'; a = a.parentElement)
-        if (a.hasAttribute('data-show') && !visibleDans(a, cur)) setIds(a, idsDe(a).concat(cur));
       let cible = el;
-      if (copie) { cible = el.cloneNode(true); setIds(cible, [cur]); el.after(cible); }
-      else setIds(el, (idsDe(el) || []).concat(cur));
+      if (place) {
+        // bloc d'un autre CV : rangé dans la même rubrique de ce profil, avec ce qui s'y affichait.
+        // Partagé = les deux blocs restent liés (data-lien) : une correction faite dans l'un est reprise dans l'autre.
+        const lier = !copie && !el.querySelector('[data-show]');
+        if (lier && !el.dataset.lien) el.dataset.lien = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const src = PROFILS.map(p => p.id).filter(id => visibleIci(el, id));
+        cible = el.cloneNode(true);
+        if (!lier) cible.removeAttribute('data-lien');
+        cible.querySelectorAll('[data-show]').forEach(d => {
+          if (!src.length || idsDe(d).some(x => src.includes(x))) d.removeAttribute('data-show'); else d.remove();
+        });
+        cible.classList.remove('profil-off', 'profil-ghost');
+        setIds(cible, [cur]);
+        poser(place, cible, new Map(), false);
+        copie = !lier;
+      } else {
+        // un conteneur masqué dans ce profil empêcherait le bloc de s'afficher
+        for (let a = el.parentElement; a && a.id !== 'cvContent'; a = a.parentElement)
+          if (a.hasAttribute('data-show') && !visibleDans(a, cur)) setIds(a, idsDe(a).concat(cur));
+        if (copie) { cible = el.cloneNode(true); setIds(cible, [cur]); el.after(cible); }
+        else setIds(el, (idsDe(el) || []).concat(cur));
+      }
+      derniereCible = cible;   // le bloc ajouté reste choisi
       applyProfil(cur);
       cible.classList.add('flash-propre');
       setTimeout(() => cible.classList.remove('flash-propre'), 1800);
-      signaler(copie ? 'Copie ajoutée : modifiez-la, les autres profils gardent l\'original.' : 'Bloc ajouté, commun avec les autres profils qui l\'ont.');
-      ouvrirReserve();
+      signaler(copie ? 'Copie indépendante ajoutée : modifiez-la, l\'original ne bouge pas.' : 'Bloc partagé ajouté : une correction vaudra pour tous les profils qui l\'ont.');
+    }
+    /* ----- Blocs partagés entre deux CV (data-lien) : une correction faite dans l'un est reprise dans les autres ----- */
+    function propagerLien(it) {
+      if (!it || !it.dataset.lien || !it.isConnected) return;
+      const m = it.cloneNode(true);
+      m.querySelectorAll('.item-tools').forEach(t => t.remove());
+      document.querySelectorAll('#cvContent [data-lien="' + it.dataset.lien + '"]').forEach(x => { if (x !== it && x.innerHTML !== m.innerHTML) x.innerHTML = m.innerHTML; });
+    }
+    ['input', 'focusout'].forEach(ev => document.addEventListener(ev, e => {
+      const it = e.target.closest && e.target.closest('#cvContent [data-lien]');
+      if (it) setTimeout(() => propagerLien(it), 0);
+    }));
+    // icône changée depuis le sélecteur
+    document.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('#choixIcone')) setTimeout(() => document.querySelectorAll('#cvContent [data-lien]').forEach(x => { if (x.offsetParent !== null) propagerLien(x); }), 0);
+    });
+    /* ----- Outils du bloc : un clic choisit le bloc (cadre bleu), ses outils s'affichent à côté de la page,
+       du côté de sa colonne, et y restent tant qu'on ne choisit pas un autre bloc. Le survol ne fait que le montrer en pointillés. ----- */
+    let blocCible = null, derniereCible = null;
+    function carteOutils() {
+      let c = $('outilsBloc');
+      if (!c) {
+        c = document.createElement('div'); c.id = 'outilsBloc'; c.className = 'no-print'; document.body.appendChild(c);
+        ['cadreBloc', 'survolBloc'].forEach(id => { const k = document.createElement('div'); k.id = id; k.className = 'no-print'; document.body.appendChild(k); });
+      }
+      return c;
+    }
+    function restituerOutils() {
+      const c = $('outilsBloc');
+      if (c) c.querySelectorAll('.item-tools').forEach(s => { if (s._item && s._item.isConnected) s._item.appendChild(s); else s.remove(); });
+    }
+    // oublier = on désélectionne pour de bon (sinon le bloc est re-sélectionné après une action)
+    function cacherOutils(oublier) {
+      restituerOutils(); blocCible = null;
+      if (oublier) derniereCible = null;
+      ['outilsBloc', 'cadreBloc', 'survolBloc'].forEach(id => $(id)?.classList.remove('show'));
+    }
+    function nomBloc(it, interieur) {
+      if (it.classList.contains('fantome-ext')) return 'Bloc d\'un autre CV';
+      if (it.classList.contains('profil-ghost')) return 'Retiré de ce profil';
+      // type du bloc : data-bloc, sinon la rubrique où il se trouve (pour un bloc qui contient des lignes)
+      const cle = { exp: 'exp', formation: 'formation', competence: 'competences' }[it.dataset.bloc]
+        || (!interieur && it.querySelector('[data-item]') ? cleRubrique(sectionDe(it)?.querySelector(':scope > h3')?.textContent || '') : '');
+      if (cle === 'exp' && estEnTete(it)) return 'Expérience d\'en-tête';
+      return { exp: 'Expérience entière', formation: 'Formation entière', competences: 'Groupe de compétences' }[cle] || (interieur ? 'Cette ligne' : 'Ce bloc');
+    }
+    function montrerOutils(it) {
+      if (!isEditMode || !it) return;
+      if (it === blocCible) { placerOutils(); return; }
+      const c = carteOutils();
+      restituerOutils();
+      c.innerHTML = '';
+      const parent = it.parentElement.closest('#cvContent [data-item]');
+      [it, parent].filter(Boolean).forEach((x, i) => {
+        const s = x.querySelector(':scope > .item-tools');
+        if (!s) return;
+        s._item = x;
+        const l = document.createElement('div'); l.className = 'ob-ligne';
+        l.textContent = nomBloc(x, i === 0 && !!parent);
+        l.appendChild(s); c.appendChild(l);
+      });
+      if (!c.children.length) { cacherOutils(true); return; }
+      blocCible = derniereCible = it;
+      $('survolBloc').classList.remove('show');
+      placerOutils();
+    }
+    function placer(el, r, marge) {
+      Object.assign(el.style, { left: (r.left - marge) + 'px', top: (r.top - marge + 1) + 'px', width: (r.width + 2 * marge) + 'px', height: (r.height + 2 * marge - 2) + 'px' });
+    }
+    function placerOutils() {
+      const c = $('outilsBloc');
+      if (!c || !blocCible) return;
+      if (!blocCible.isConnected || blocCible.offsetParent === null) { cacherOutils(true); return; }
+      const r = blocCible.getBoundingClientRect(), cv = $('cvContent').getBoundingClientRect();
+      const haut = Math.max(0, document.querySelector('body > .sticky')?.getBoundingClientRect().bottom || 0);
+      const visible = r.bottom > haut + 4 && r.top < innerHeight - 4;
+      placer($('cadreBloc'), r, 4);
+      $('cadreBloc').classList.toggle('show', visible);
+      c.classList.add('show');
+      const w = c.offsetWidth, place = w + 20;
+      // carte du côté de la colonne du bloc (gauche ou droite de la page) ; en bas de l'écran s'il n'y a pas la place (téléphone)
+      const colGauche = r.left + r.width / 2 < cv.left + cv.width * 0.4;
+      const g = cv.left >= place, d = innerWidth - cv.right >= place;
+      const cote = colGauche ? (g ? 'g' : d ? 'd' : '') : (d ? 'd' : g ? 'g' : '');
+      c.classList.toggle('bas', !cote); c.classList.toggle('cote-g', cote === 'g'); c.classList.toggle('cote-d', cote === 'd');
+      if (!cote) { c.style.left = c.style.top = ''; return; }
+      c.style.left = (cote === 'd' ? cv.right + 14 : cv.left - 14 - w) + 'px';
+      c.style.top = Math.max(haut + 8, Math.min(r.top - 6, innerHeight - c.offsetHeight - 8)) + 'px';
+      c.classList.toggle('show', visible);
+    }
+    function blocSous(e) { return isEditMode && e.target.closest ? e.target.closest('#cvContent [data-item], #cvContent .fantome-ext') : null; }
+    // survol : simple aperçu en pointillés du bloc qu'un clic choisirait
+    document.addEventListener('mouseover', e => {
+      if (!isEditMode || glisse) return;
+      carteOutils();
+      const it = blocSous(e), s = $('survolBloc');
+      if (!it || it === blocCible) { s.classList.remove('show'); return; }
+      placer(s, it.getBoundingClientRect(), 4); s.classList.add('show');
+    });
+    // clic (ou entrée dans un texte) : choisit le bloc ; clic hors du CV : plus de bloc choisi
+    document.addEventListener('click', e => {
+      if (!isEditMode || !e.target.closest) return;
+      const it = blocSous(e);
+      if (it) montrerOutils(it);
+      else if (!e.target.closest('.no-print, #choixIcone')) cacherOutils(true);
+    });
+    document.addEventListener('focusin', e => { const it = blocSous(e); if (it) montrerOutils(it); });
+    addEventListener('scroll', () => { $('survolBloc')?.classList.remove('show'); placerOutils(); }, { passive: true });
+    addEventListener('resize', placerOutils);
+    // après une action (dupliquer, rendre indépendant…) le même bloc reste choisi
+    function reprendreSelection() {
+      const b = derniereCible;
+      if (b && b.isConnected && b.offsetParent !== null) montrerOutils(b); else cacherOutils(true);
+    }
+    /* ----- Glisser un bloc à la main : on tient la poignée, un trait bleu montre où il ira ; près du bord, la page défile ; Échap annule.
+       Un bloc va avant ou après un autre bloc de la même rubrique (une mission dans une autre expérience, par exemple). ----- */
+    let glisse = null;
+    function ciblesGlisser(item, cur) {
+      const haut = !item.parentElement.closest('[data-item]'), cle = cleRubrique(rubriqueDe(item));
+      return [...document.querySelectorAll('#cvContent [data-item]')].filter(x => x !== item && !item.contains(x) && visibleIci(x, cur) && x.offsetParent !== null
+        && x.tagName === item.tagName && x.parentElement.tagName === item.parentElement.tagName
+        && !x.parentElement.closest('[data-item]') === haut && cleRubrique(rubriqueDe(x)) === cle);
+    }
+    function commencerGlisser(e, item, cur) {
+      e.preventDefault(); e.stopPropagation();
+      const cibles = ciblesGlisser(item, cur);
+      if (!cibles.length) { signaler('Pas d\'autre place pour ce bloc dans sa rubrique.'); return; }
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      const repere = document.createElement('div'); repere.id = 'repereDepot'; repere.className = 'no-print';
+      const etiquette = document.createElement('div'); etiquette.id = 'etiquetteGlisse'; etiquette.className = 'no-print';
+      etiquette.textContent = texteNet(item).slice(0, 70);
+      document.body.append(repere, etiquette);
+      document.body.classList.add('glisse-en-cours');
+      $('survolBloc')?.classList.remove('show');
+      item.classList.add('en-glisse');
+      glisse = { item, cur, cibles, repere, etiquette, cible: null, avant: false, x: e.clientX, y: e.clientY };
+      suivreGlisser(e);
+      addEventListener('pointermove', suivreGlisser);
+      addEventListener('pointerup', finirGlisser);
+      addEventListener('pointercancel', annulerGlisser);
+      addEventListener('keydown', toucheGlisser, true);
+      requestAnimationFrame(defilerGlisser);
+    }
+    function suivreGlisser(e) {
+      const g = glisse;
+      if (!g) return;
+      if (e) { g.x = e.clientX; g.y = e.clientY; }
+      Object.assign(g.etiquette.style, { left: Math.min(g.x + 14, innerWidth - 120) + 'px', top: (g.y + 12) + 'px' });
+      let best = null, dmin = Infinity;   // le bloc permis le plus proche du pointeur
+      for (const x of g.cibles) {
+        const r = x.getBoundingClientRect();
+        const dx = Math.max(r.left - g.x, 0, g.x - r.right), dy = Math.max(r.top - g.y, 0, g.y - r.bottom), d = dx * dx + dy * dy;
+        if (d < dmin) { dmin = d; best = x; }
+      }
+      g.cible = dmin <= 90 * 90 ? best : null;
+      if (!g.cible) { g.repere.style.display = 'none'; return; }
+      const r = g.cible.getBoundingClientRect(), p = getComputedStyle(g.cible.parentElement);
+      const enLigne = p.display.includes('grid') || (p.display.includes('flex') && !p.flexDirection.startsWith('column'));
+      g.avant = enLigne ? g.x < r.left + r.width / 2 : g.y < r.top + r.height / 2;
+      Object.assign(g.repere.style, enLigne
+        ? { display: 'block', left: (g.avant ? r.left - 4 : r.right + 1) + 'px', top: r.top + 'px', width: '3px', height: r.height + 'px' }
+        : { display: 'block', left: r.left + 'px', top: (g.avant ? r.top - 4 : r.bottom + 1) + 'px', width: r.width + 'px', height: '3px' });
+    }
+    function defilerGlisser() {
+      const g = glisse;
+      if (!g) return;
+      const haut = Math.max(0, document.querySelector('body > .sticky')?.getBoundingClientRect().bottom || 0);
+      const v = g.y < haut + 50 ? -14 : g.y > innerHeight - 50 ? 14 : 0;
+      if (v) { scrollBy(0, v); suivreGlisser(); }
+      requestAnimationFrame(defilerGlisser);
+    }
+    function arreterGlisser() {
+      const g = glisse;
+      glisse = null;
+      removeEventListener('pointermove', suivreGlisser);
+      removeEventListener('pointerup', finirGlisser);
+      removeEventListener('pointercancel', annulerGlisser);
+      removeEventListener('keydown', toucheGlisser, true);
+      document.body.classList.remove('glisse-en-cours');
+      if (g) { g.repere.remove(); g.etiquette.remove(); g.item.classList.remove('en-glisse'); }
+      return g;
+    }
+    function annulerGlisser() { arreterGlisser(); reprendreSelection(); }
+    function toucheGlisser(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); annulerGlisser(); } }
+    function finirGlisser() {
+      const g = arreterGlisser();
+      if (!g || !g.cible) { reprendreSelection(); return; }
+      const { item, cur, cible, avant } = g;
+      const vu = () => PROFILS.filter(p => p.id !== cur && visibleIci(item, p.id)).map(p => p.id);
+      const liens = [item.parentElement.closest('[data-lien]')];
+      const avantIci = vu();
+      memoriser(); removeItemTools();
+      if (avant) cible.before(item); else cible.after(item);
+      liens.push(item.parentElement.closest('[data-lien]'));
+      liens.forEach(l => { if (l && l.isConnected) propagerLien(l); });
+      const touches = PROFILS.filter(p => avantIci.concat(vu()).includes(p.id)).map(p => '« ' + p.label + ' »');
+      derniereCible = item;
+      applyProfil(cur);
+      item.classList.add('flash-propre');
+      setTimeout(() => item.classList.remove('flash-propre'), 1800);
+      signaler(touches.length ? 'Bloc déplacé, aussi dans ' + touches.join(', ') + ' (il y est aussi) · Ctrl+Z pour annuler' : 'Bloc déplacé · Ctrl+Z pour annuler');
     }
     function removeItemTools(root) {
+      if (!root) { cacherOutils(); retirerFantomes(); }
       (root || document).querySelectorAll('.item-tools').forEach(t => t.remove());
     }
 
     // Alerte si le contenu dépasse la page A4
     function checkOverflow() {
       const cols = [$('rightCol'), document.querySelector('#cvContent > div:first-child')];
+      document.body.classList.add('mesure');   // mesuré sans les blocs en grisé, comme à l'impression
       const over = cols.some(c => c && c.scrollHeight > c.clientHeight + 2);
+      document.body.classList.remove('mesure');
       $('overflowWarning').classList.toggle('show', over);
     }
 
@@ -1425,7 +2034,7 @@
       $('editText').innerText = isEditMode ? 'Terminer' : 'Modifier';
       $('editIcon').className = isEditMode ? 'fa-solid fa-check' : 'fa-solid fa-pen';
       $('editHelp').style.display = isEditMode ? 'block' : 'none';
-      if (!isEditMode) { $('voirMasques').checked = false; removeItemTools(); $('fenReserve')?.remove(); }
+      if (!isEditMode) { $('voirMasques').checked = false; cacherOutils(true); removeItemTools(); $('fenReserve')?.remove(); }
       applyProfil(document.body.dataset.profilActif);
     }
 
